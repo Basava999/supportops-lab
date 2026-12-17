@@ -36,7 +36,7 @@ case "${1:-}" in
       docker build -t supportops/api:local "$REPO_ROOT/app"
     fi
 
-    if ! "$K3D" cluster list 2>/dev/null | grep -q "^${CLUSTER}[[:space:]]"; then
+    if ! grep -q "^${CLUSTER}[[:space:]]" < <("$K3D" cluster list 2>/dev/null); then
       log "Creating k3d cluster '$CLUSTER' (API 127.0.0.1:16443, port 18080 -> Traefik :80)..."
       "$K3D" cluster create "$CLUSTER" \
         --agents 0 \

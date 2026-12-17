@@ -13,7 +13,8 @@ docker run --rm -v "$REPO_ROOT:/mnt" -w /mnt koalaman/shellcheck:stable -x "${fi
 log "docker compose config"
 tmp_env="$(mktemp)"
 cp .env.example "$tmp_env"
-docker compose -f compose/docker-compose.yml --env-file "$tmp_env" --profile auth --profile vpn config -q || rc=1
+env_arg=$(cygpath -m "$tmp_env" 2>/dev/null || printf '%s' "$tmp_env")
+docker compose -f compose/docker-compose.yml --env-file "$env_arg" --profile auth --profile vpn config -q || rc=1
 rm -f "$tmp_env"
 
 log "markdownlint"

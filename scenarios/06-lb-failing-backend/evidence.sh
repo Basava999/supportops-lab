@@ -5,6 +5,7 @@ source "$(dirname "$0")/../../scripts/lib.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 f=$(evidence_file "$HERE" diagnosis.txt)
 
+# shellcheck disable=SC2016
 capture_tb "$f" "1. Loop 10 requests against /items showing HTTP status and X-Upstream header" \
   'for i in $(seq 1 10); do curl -sD - -o /dev/null --max-time 4 --cacert /certs/ca.crt https://app.lab.internal/items | tr -d "\r" | awk "tolower(\$0) ~ /^http\/|^x-upstream:/ {printf \"%s \", \$0} END {print \"\"}"; done'
 

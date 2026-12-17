@@ -15,7 +15,7 @@ bucket=$(terraform -chdir="$TF_DIR" output -raw s3_bucket_name)
 rc=0
 aws sts get-caller-identity >/dev/null || { bad "AWS credentials not configured"; exit 2; }
 
-if aws iam list-attached-role-policies --role-name "$role" --query "AttachedPolicies[?PolicyArn=='$policy_arn'].PolicyArn" --output text | grep -q "$policy_arn"; then
+if grep -q "$policy_arn" < <(aws iam list-attached-role-policies --role-name "$role" --query "AttachedPolicies[?PolicyArn=='$policy_arn'].PolicyArn" --output text); then
   ok "policy $policy_arn is attached to $role"
 else
   bad "policy $policy_arn is NOT attached to $role"

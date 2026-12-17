@@ -5,6 +5,7 @@ source "$(dirname "$0")/../../scripts/lib.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 f=$(evidence_file "$HERE" diagnosis.txt)
 
+# shellcheck disable=SC2016
 capture_tb "$f" "1. Five HTTPS /whoami timings (connect, TTFB, total)" \
   'for i in 1 2 3 4 5; do curl -s -o /dev/null -w "req=$i code=%{http_code} connect=%{time_connect}s ttfb=%{time_starttransfer}s total=%{time_total}s\n" --max-time 10 --cacert /certs/ca.crt https://app.lab.internal/whoami; done'
 

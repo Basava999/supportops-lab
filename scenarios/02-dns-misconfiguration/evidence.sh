@@ -27,6 +27,6 @@ capture_host "$f" "7. CoreDNS query logs" \
   bash -c 'docker logs --since 2m supportops-dns 2>&1 | tail -n 15'
 
 capture_host "$f" "8. Actual Postgres container IP on supportops-app" \
-  docker inspect supportops-postgres --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}={{$v.IPAddress}} {{end}}'
+  docker inspect supportops-postgres --format "{{range \$k,\$v := .NetworkSettings.Networks}}{{\$k}}={{\$v.IPAddress}} {{end}}"
 
 log "Evidence written to $f"

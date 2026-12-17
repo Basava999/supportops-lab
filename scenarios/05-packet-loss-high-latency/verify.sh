@@ -7,7 +7,7 @@ source "$(dirname "$0")/../../scripts/lib.sh"
 rc=0
 for c in supportops-api1 supportops-api2; do
   iface=$(docker exec "$c" ip -4 -o addr show | awk '$4 ~ /^172\.30\.2\./ {print $2; exit}')
-  if docker exec "$c" tc qdisc show dev "$iface" | grep -q netem; then
+  if grep -q netem < <(docker exec "$c" tc qdisc show dev "$iface"); then
     bad "$c dev $iface still has netem qdisc active"
     rc=1
   else
@@ -16,7 +16,7 @@ for c in supportops-api1 supportops-api2; do
 done
 
 ping_out=$(tb 'ping -c 10 -i 0.2 -W 2 api1.lab.internal' 2>&1 || true)
-if echo "$ping_out" | grep -q '0% packet loss'; then
+if grep -q '0% packet loss' <<<"$ping_out"; then
   avg_ms=$(echo "$ping_out" | awk -F'/' '/rtt|round-trip/ {printf "%.0f", $5}')
   if [[ -n $avg_ms && $avg_ms -lt 50 ]]; then
     ok "ping api1.lab.internal: 0% loss, avg=${avg_ms}ms"

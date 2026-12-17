@@ -51,8 +51,8 @@ Ticket: SUP-1002. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   # /etc/resolv.conf: ExtServers: [172.30.2.53]
-  db.lab.internal.	86400	IN	A	172.30.2.99
-  lab.internal.		60	IN	SOA	ns.lab.internal. hostmaster.lab.internal. 1797513826 3600 600 604800 60
+  db.lab.internal.        86400   IN      A       172.30.2.99
+  lab.internal.           60      IN      SOA     ns.lab.internal. hostmaster.lab.internal. 1797513826 3600 600 604800 60
   [INFO] 172.30.2.11:56906 - 14796 "A IN db.lab.internal. udp 33 false 512" NOERROR qr,aa,rd 105 0.000162192s
   ```
 

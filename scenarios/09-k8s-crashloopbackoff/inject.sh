@@ -12,7 +12,7 @@ kubectl -n supportops rollout restart deployment/api
 
 log "Waiting up to 60s for a pod to enter CrashLoopBackOff..."
 for _ in $(seq 1 30); do
-  if kubectl -n supportops get pods -l app=supportops-api --no-headers | grep -qE 'CrashLoopBackOff|Error'; then
+  if grep -qE 'CrashLoopBackOff|Error' < <(kubectl -n supportops get pods -l app=supportops-api --no-headers); then
     kubectl -n supportops get pods -l app=supportops-api
     exit 0
   fi

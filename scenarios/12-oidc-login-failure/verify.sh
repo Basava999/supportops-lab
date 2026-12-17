@@ -22,7 +22,7 @@ fi
 
 me_out=$(tb "curl -s -w '\nhttp=%{http_code}' --max-time 5 --cacert /certs/ca.crt -H 'Authorization: Bearer $token' https://app.lab.internal/me" || true)
 me_code=$(echo "$me_out" | awk -F= '/^http=/ {print $2}')
-if [[ $me_code == 200 ]] && echo "$me_out" | grep -q '"user":"alice"'; then
+if [[ $me_code == 200 ]] && grep -q '"user":"alice"' <<<"$me_out"; then
   ok "GET /me with fresh bearer token -> 200 (user=alice)"
 else
   bad "GET /me failed -> $me_out"

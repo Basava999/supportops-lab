@@ -14,7 +14,7 @@ Ticket: SUP-XXXX. All output excerpts are copied from files in [`evidence/`](evi
 
 - **Conclusion:** <ruled in / ruled out, and why>
 
-## Step 2: ...
+## Step 2: <next step>
 
 ## Conclusion
 

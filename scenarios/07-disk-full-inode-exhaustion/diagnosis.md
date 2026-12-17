@@ -40,13 +40,13 @@ Ticket: SUP-1007. All output excerpts are copied from [`evidence/diagnosis.txt`]
   tmpfs            32M   32M     0 100% /data
   tmpfs            2048     3  2045    1% /data
   --- api1 du -sh /data ---
-  0	/data
+  0       /data
 
   === supportops-api2 ===
   tmpfs            32M     0   32M   0% /data
   tmpfs            2048  2048     0  100% /data
   --- api2 du -sh /data & file count ---
-  0	/data
+  0       /data
   2046
   ```
 

@@ -6,6 +6,7 @@ source "$(dirname "$0")/../../scripts/lib.sh"
 
 rc=0
 ip=$(tb 'dig @172.30.2.53 +short db.lab.internal' 2>/dev/null || true)
+# shellcheck disable=SC2016
 ttl=$(tb 'dig @172.30.2.53 +noall +answer db.lab.internal | awk "{print \$2}"' 2>/dev/null || true)
 
 if [[ $ip == "172.30.2.20" ]]; then ok "db.lab.internal -> $ip"

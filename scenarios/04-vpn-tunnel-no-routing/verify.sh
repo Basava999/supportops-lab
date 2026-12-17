@@ -6,7 +6,7 @@
 source "$(dirname "$0")/../../scripts/lib.sh"
 
 rc=0
-if docker exec supportops-vpn-a wg show wg0 | grep -q "latest handshake"; then
+if grep -q "latest handshake" < <(docker exec supportops-vpn-a wg show wg0); then
   ok "wg0 handshake active"
 else
   bad "wg0 has no handshake"

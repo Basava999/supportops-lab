@@ -1,0 +1,32 @@
+# Acceptance cycle for scenario 04, started 2026-12-17T13:43:28Z
+# Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
+
+[13:43:28Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] wg0 handshake active
+  [PASS] tunnel peer ping (10.99.0.2) succeeded
+  [PASS] remote LAN ping (10.200.1.1 -> 10.200.2.1) succeeded
+[13:43:33Z] baseline verify: PASS
+
+[13:43:33Z] STEP 2/6 inject
+[13:43:33Z] Removing 10.200.2.0/24 from vpn-a WireGuard AllowedIPs and kernel route
+[13:43:33Z] Fault active: wg0 tunnel stays up, but 10.200.2.0/24 traffic is not routed.
+
+[13:43:33Z] STEP 3/6 verify (fault active, expect FAIL)
+  [PASS] wg0 handshake active
+  [PASS] tunnel peer ping (10.99.0.2) succeeded
+  [FAIL] remote LAN ping (10.200.1.1 -> 10.200.2.1) failed
+[13:43:40Z] verify with fault: FAIL
+
+[13:43:40Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[13:43:54Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/04-vpn-tunnel-no-routing/evidence/diagnosis.txt
+
+[13:43:54Z] STEP 5/6 fix
+[13:43:55Z] Restoring 10.200.2.0/24 in vpn-a peer AllowedIPs and kernel routing table
+
+[13:43:55Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] wg0 handshake active
+  [PASS] tunnel peer ping (10.99.0.2) succeeded
+  [PASS] remote LAN ping (10.200.1.1 -> 10.200.2.1) succeeded
+[13:44:00Z] verify after fix: PASS
+
+[13:44:00Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

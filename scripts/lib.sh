@@ -9,6 +9,10 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 export MSYS2_ARG_CONV_EXCL='*'
 
+# Ensure host-side curl/kubectl calls to loopback/k3d bypass any HTTP proxy.
+export NO_PROXY="${NO_PROXY:+${NO_PROXY},}127.0.0.1,localhost,host.docker.internal"
+export no_proxy="${no_proxy:+${no_proxy},}127.0.0.1,localhost,host.docker.internal"
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # On Git Bash, convert /c/Users/... to C:/Users/... so the Windows docker CLI understands it.
 if command -v cygpath >/dev/null 2>&1; then

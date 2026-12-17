@@ -1,0 +1,51 @@
+# Acceptance cycle for scenario 12, started 2026-12-17T13:50:46Z
+# Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
+
+[13:50:46Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] Keycloak auth redirect_uri check -> HTTP 200
+  [PASS] GET /me with fresh bearer token -> 200 (user=alice)
+[13:50:48Z] baseline verify: PASS
+
+[13:50:48Z] STEP 2/6 inject
+[13:50:48Z] Part A: setting wrong redirectUris on Keycloak client 'supportops-app'
+Logging into http://127.0.0.1:8080 as user admin of realm master
+[13:50:53Z] Part B: recreating api1 and api2 with -15m clock skew (docker-compose.skew.yml)
+ Container supportops-api2 Recreate 
+ Container supportops-api1 Recreate 
+ Container supportops-api2 Recreated 
+ Container supportops-api1 Recreated 
+ Container supportops-api1 Starting 
+ Container supportops-api2 Starting 
+ Container supportops-api1 Started 
+ Container supportops-api2 Started 
+[13:50:57Z] Fault active: redirect_uri mismatch + -15m API clock skew.
+
+[13:50:57Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] Keycloak auth redirect_uri check -> HTTP 400
+  [FAIL] GET /me failed -> {"detail":"token rejected: token not yet valid (iat/nbf in the future for this server's clock): The token is not yet valid (iat)"}
+http=401
+[13:50:58Z] verify with fault: FAIL
+
+[13:50:58Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[13:51:01Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/12-oidc-login-failure/evidence/diagnosis.txt
+
+[13:51:01Z] STEP 5/6 fix
+[13:51:01Z] Restoring valid redirectUris on Keycloak client 'supportops-app'
+Logging into http://127.0.0.1:8080 as user admin of realm master
+[13:51:05Z] Recreating api1 and api2 without clock skew
+ Container supportops-api1 Recreate 
+ Container supportops-api2 Recreate 
+ Container supportops-api2 Recreated 
+ Container supportops-api1 Recreated 
+ Container supportops-api2 Starting 
+ Container supportops-api1 Starting 
+ Container supportops-api2 Started 
+ Container supportops-api1 Started 
+[13:51:09Z] Fixed: redirect_uri and API clock restored.
+
+[13:51:09Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] Keycloak auth redirect_uri check -> HTTP 200
+  [PASS] GET /me with fresh bearer token -> 200 (user=alice)
+[13:51:10Z] verify after fix: PASS
+
+[13:51:10Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

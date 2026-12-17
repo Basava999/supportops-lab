@@ -1,0 +1,20 @@
+{
+  "realm": "supportops",
+  "enabled": true,
+  "sslRequired": "none",
+  "clients": [
+    {
+      "clientId": "supportops-app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "https://app.lab.internal/callback"
+      ],
+      "webOrigins": [
+        "https://app.lab.internal"
+      ]
+    }
+  ]
+}

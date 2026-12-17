@@ -1,0 +1,11 @@
+# Override applied ONLY during scenario 12 fault injection to simulate a
+# 15-minute clock drift (-15m behind UTC) on the API replicas via libfaketime.
+services:
+  api1:
+    environment:
+      LD_PRELOAD: /usr/local/lib/libfaketime.so.1
+      FAKETIME: "-15m"
+  api2:
+    environment:
+      LD_PRELOAD: /usr/local/lib/libfaketime.so.1
+      FAKETIME: "-15m"

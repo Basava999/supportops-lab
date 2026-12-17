@@ -1,0 +1,38 @@
+# Acceptance cycle for scenario 06, started 2026-12-17T13:28:11Z
+# Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
+
+[13:28:11Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] 10/10 GET /items returned 200
+  [PASS] both api1 and api2 are serving traffic
+[13:28:15Z] baseline verify: PASS
+
+[13:28:15Z] STEP 2/6 inject
+[13:28:15Z] Recreating api2 with wrong DB_PASSWORD (simulates partial config drift)
+ Container supportops-api2 Recreate 
+ Container supportops-api2 Recreated 
+ Container supportops-api2 Starting 
+ Container supportops-api2 Started 
+[13:28:18Z] Fault active: api2 is up (/whoami 200) and failing DB calls (/health 503, /items 500)
+
+[13:28:18Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] 6/10 GET /items failed (non-200)
+  [PASS] both api1 and api2 are serving traffic
+[13:28:22Z] verify with fault: FAIL
+
+[13:28:22Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[13:28:25Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/06-lb-failing-backend/evidence/diagnosis.txt
+
+[13:28:25Z] STEP 5/6 fix
+[13:28:25Z] Recreating api2 with the valid DB_PASSWORD from .env
+ Container supportops-api2 Recreate 
+ Container supportops-api2 Recreated 
+ Container supportops-api2 Starting 
+ Container supportops-api2 Started 
+[13:28:28Z] Fixed: api2 /health returned 200
+
+[13:28:28Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] 10/10 GET /items returned 200
+  [PASS] both api1 and api2 are serving traffic
+[13:28:32Z] verify after fix: PASS
+
+[13:28:32Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

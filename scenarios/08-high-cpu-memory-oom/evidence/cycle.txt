@@ -1,0 +1,45 @@
+# Acceptance cycle for scenario 08, started 2026-12-17T13:34:06Z
+# Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
+
+[13:34:06Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] no stress-ng process running in api1
+  [PASS] api2 RestartCount=0
+  [PASS] api2 memory ratio=0.16 (< 0.70)
+  [PASS] https://app.lab.internal/health -> 200
+[13:34:07Z] baseline verify: PASS
+
+[13:34:07Z] STEP 2/6 inject
+[13:34:08Z] Starting CPU load (stress-ng --cpu 2) inside api1
+[13:34:08Z] Triggering OOM kill on api2 via /debug/leak
+[13:34:13Z] api2 dropped connection on leak call #4 (OOM killed)
+[13:34:13Z] Waiting for Docker to restart api2 (RestartCount >= 1)...
+[13:34:15Z] Leaking 170 MiB in chunks on restarted api2 so memory stays near 256 MiB limit without a second OOM
+[13:34:16Z] Fault active.
+
+[13:34:16Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] stress-ng is still running in api1
+  [FAIL] api2 RestartCount=1 (expected 0)
+  [FAIL] api2 memory ratio=0.83 (>= 0.70)
+  [PASS] https://app.lab.internal/health -> 200
+[13:34:18Z] verify with fault: FAIL
+
+[13:34:18Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[13:34:36Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/08-high-cpu-memory-oom/evidence/diagnosis.txt
+
+[13:34:36Z] STEP 5/6 fix
+[13:34:36Z] Stopping stress-ng in api1 (SIGTERM first so parent reaps workers)
+[13:34:38Z] Recreating api2 to clear leaked memory and restart counter
+ Container supportops-api2 Recreate 
+ Container supportops-api2 Recreated 
+ Container supportops-api2 Starting 
+ Container supportops-api2 Started 
+[13:34:41Z] Fixed: api1 CPU idle and api2 memory healthy
+
+[13:34:41Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] no stress-ng process running in api1
+  [PASS] api2 RestartCount=0
+  [PASS] api2 memory ratio=0.16 (< 0.70)
+  [PASS] https://app.lab.internal/health -> 200
+[13:34:43Z] verify after fix: PASS
+
+[13:34:43Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

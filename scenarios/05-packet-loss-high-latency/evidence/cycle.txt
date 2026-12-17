@@ -1,0 +1,38 @@
+# Acceptance cycle for scenario 05, started 2026-12-17T13:25:05Z
+# Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
+
+[13:25:05Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] supportops-api1 dev eth1 has no netem qdisc
+  [PASS] supportops-api2 dev eth0 has no netem qdisc
+  [PASS] ping api1.lab.internal: 0% loss, avg=0ms
+  [PASS] https://app.lab.internal/health -> 200 in 0.016197s
+[13:25:08Z] baseline verify: PASS
+
+[13:25:09Z] STEP 2/6 inject
+[13:25:09Z] Injecting netem (loss 20% delay 200ms 30ms) on supportops-api1 dev eth1
+[13:25:10Z] Injecting netem (loss 20% delay 200ms 30ms) on supportops-api2 dev eth0
+
+[13:25:10Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] supportops-api1 dev eth1 still has netem qdisc active
+  [FAIL] supportops-api2 dev eth0 still has netem qdisc active
+  [FAIL] ping avg RTT too high (189ms)
+  [FAIL] https://app.lab.internal/health -> 000:5.002482 (expected 200 in < 0.5s)
+[13:25:19Z] verify with fault: FAIL
+
+[13:25:19Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[13:25:59Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/05-packet-loss-high-latency/evidence/diagnosis.txt
+
+[13:25:59Z] STEP 5/6 fix
+[13:25:59Z] Removing tc qdisc on supportops-api1 dev eth1
+qdisc noqueue 0: root refcnt 2 
+[13:26:00Z] Removing tc qdisc on supportops-api2 dev eth0
+qdisc noqueue 0: root refcnt 2 
+
+[13:26:01Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] supportops-api1 dev eth1 has no netem qdisc
+  [PASS] supportops-api2 dev eth0 has no netem qdisc
+  [PASS] ping api1.lab.internal: 0% loss, avg=0ms
+  [PASS] https://app.lab.internal/health -> 200 in 0.015351s
+[13:26:05Z] verify after fix: PASS
+
+[13:26:05Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

@@ -1,0 +1,45 @@
+# Acceptance cycle for scenario 03, started 2026-12-17T13:26:14Z
+# Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
+
+[13:26:14Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] curl with CA verification -> HTTP 200
+  [PASS] openssl s_client verify_return_error + hostname check passed
+  [PASS] certificate valid for > 14 days
+[13:26:15Z] baseline verify: PASS
+
+[13:26:15Z] STEP 2/6 inject
+[13:26:15Z] Minting 'expired' server certificate into volume supportops_certs
+subject=CN = app.lab.internal, O = SupportOps Lab
+notBefore=Nov 17 13:26:16 2025 GMT
+notAfter=Nov 17 13:26:16 2026 GMT
+X509v3 Subject Alternative Name: 
+    DNS:app.lab.internal, DNS:lb.lab.internal
+[13:26:16Z] Reloading nginx to serve the new certificate
+2026/12/17 13:26:16 [notice] 94#94: signal process started
+
+[13:26:17Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] curl with CA verification failed (HTTP 000)
+  [FAIL] openssl s_client verification failed
+  [FAIL] certificate expires within 14 days or is already expired
+[13:26:18Z] verify with fault: FAIL
+
+[13:26:18Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[13:26:31Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/03-expired-mismatched-tls-cert/evidence/diagnosis.txt
+
+[13:26:31Z] STEP 5/6 fix
+[13:26:32Z] Minting valid 365-day server certificate into supportops_certs
+subject=CN = app.lab.internal, O = SupportOps Lab
+notBefore=Dec 17 12:26:32 2026 GMT
+notAfter=Dec 17 13:26:32 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:app.lab.internal, DNS:lb.lab.internal
+[13:26:33Z] Reloading nginx
+2026/12/17 13:26:33 [notice] 108#108: signal process started
+
+[13:26:33Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] curl with CA verification -> HTTP 200
+  [PASS] openssl s_client verify_return_error + hostname check passed
+  [PASS] certificate valid for > 14 days
+[13:26:34Z] verify after fix: PASS
+
+[13:26:34Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

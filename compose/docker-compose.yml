@@ -18,6 +18,7 @@ x-api: &api
   # Resource limits make CPU/memory scenarios (08) behave like a real
   # container platform with quotas.
   mem_limit: 256m
+  memswap_limit: 256m
   cpus: 1.0
   # /data holds the audit log. A small tmpfs with a low inode count lets
   # scenario 07 fill it safely without touching the host disk.

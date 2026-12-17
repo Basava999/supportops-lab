@@ -1,0 +1,25 @@
+modules:
+  # Full verification against the lab CA: this is what a real client sees.
+  https_2xx_lab_ca:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      fail_if_not_ssl: true
+      preferred_ip_protocol: ip4
+      tls_config:
+        ca_file: /certs/ca.crt
+        server_name: app.lab.internal
+
+  # Expiry tracking only: skip verification so expired/mismatched certs still
+  # report probe_ssl_earliest_cert_expiry instead of just failing.
+  tls_expiry:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      tls: true
+      preferred_ip_protocol: ip4
+      tls_config:
+        insecure_skip_verify: true
+        server_name: app.lab.internal

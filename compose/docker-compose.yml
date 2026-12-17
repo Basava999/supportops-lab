@@ -149,6 +149,94 @@ services:
       app: { ipv4_address: 172.30.2.100 }
       mon: { ipv4_address: 172.30.3.100 }
 
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: supportops-prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=24h"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+    networks:
+      mon: { ipv4_address: 172.30.3.10 }
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: supportops-grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?set GRAFANA_ADMIN_USER in .env}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+    networks:
+      mon: { ipv4_address: 172.30.3.11 }
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: supportops-node-exporter
+    restart: unless-stopped
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks:
+      mon: { ipv4_address: 172.30.3.12 }
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: supportops-cadvisor
+    restart: unless-stopped
+    privileged: true
+    command:
+      - "--housekeeping_interval=15s"
+      - "--docker_only=true"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      mon: { ipv4_address: 172.30.3.13 }
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: supportops-blackbox
+    restart: unless-stopped
+    dns: [172.30.1.53]
+    dns_search: [lab.internal]
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+      - certs:/certs:ro
+    depends_on:
+      certgen:
+        condition: service_completed_successfully
+      dns:
+        condition: service_started
+    networks:
+      edge: { ipv4_address: 172.30.1.15 }
+      mon: { ipv4_address: 172.30.3.14 }
+
 networks:
   edge:
     name: supportops-edge
@@ -166,3 +254,5 @@ networks:
 volumes:
   pgdata:
   certs:
+  promdata:
+  grafanadata:

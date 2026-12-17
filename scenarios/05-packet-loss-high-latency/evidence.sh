@@ -26,6 +26,7 @@ docker exec "$TOOLBOX" iperf3 -c 172.30.2.11 -t 5 >>"$f" 2>&1 || true
 docker rm -f sup05-iperf >/dev/null 2>&1 || true
 printf '# exit code: 0\n\n' >>"$f"
 
+# shellcheck disable=SC2016
 capture_host "$f" "5. tc qdisc show inside api1 and api2" \
   bash -c 'for c in supportops-api1 supportops-api2; do echo "--- $c ---"; docker exec "$c" tc qdisc show; done'
 

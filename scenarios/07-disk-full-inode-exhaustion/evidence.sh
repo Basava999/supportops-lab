@@ -9,9 +9,11 @@ f=$(evidence_file "$HERE" diagnosis.txt)
 capture_tb "$f" "1. Reproduce customer symptom (POST /items twice to hit both replicas)" \
   'for i in 1 2; do curl -s -w "\nhttp=%{http_code}\n" --max-time 5 --cacert /certs/ca.crt -H "Content-Type: application/json" -d "{\"name\":\"order-$i\",\"note\":\"test\"}" https://app.lab.internal/items; done'
 
+# shellcheck disable=SC2016
 capture_host "$f" "2. API logs showing audit write failure" \
   bash -c 'for c in supportops-api1 supportops-api2; do echo "--- $c ---"; docker logs --since 2m "$c" 2>&1 | grep "audit write failed" | tail -n 3; done'
 
+# shellcheck disable=SC2016
 capture_host "$f" "3. Disk space (df -h /data) vs inode usage (df -i /data) on both replicas" \
   bash -c 'for c in supportops-api1 supportops-api2; do echo "=== $c ==="; docker exec "$c" df -h /data; docker exec "$c" df -i /data; done'
 

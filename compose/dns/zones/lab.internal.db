@@ -1,0 +1,23 @@
+$ORIGIN lab.internal.
+$TTL 60
+@         IN SOA ns.lab.internal. hostmaster.lab.internal. (
+              2026121701 ; serial (scenario scripts replace this with epoch seconds)
+              3600       ; refresh
+              600        ; retry
+              604800     ; expire
+              60 )       ; negative-cache TTL
+@         IN NS  ns.lab.internal.
+ns        IN A   172.30.2.53
+
+; edge (client-facing)
+app       IN A   172.30.1.10
+lb        IN A   172.30.1.10
+keycloak  IN A   172.30.1.30
+
+; app tier
+api1      IN A   172.30.2.11
+api2      IN A   172.30.2.12
+db        IN A   172.30.2.20
+
+; engineer shell
+toolbox   IN A   172.30.1.100

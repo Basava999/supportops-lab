@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Decode a JWT WITHOUT verifying it, for troubleshooting only.
+
+Usage: jwt-decode <token>    or    echo <token> | jwt-decode
+Prints header, claims, and iat/nbf/exp as UTC plus their offset from local now.
+"""
+import base64
+import json
+import sys
+import time
+from datetime import datetime, timezone
+
+
+def b64(part: str) -> dict:
+    part += "=" * (-len(part) % 4)
+    return json.loads(base64.urlsafe_b64decode(part))
+
+
+token = sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read().strip()
+header, payload = token.split(".")[:2]
+claims = b64(payload)
+print("header:", json.dumps(b64(header), indent=2))
+print("claims:", json.dumps(claims, indent=2))
+now = int(time.time())
+print(f"local now : {now}  ({datetime.fromtimestamp(now, timezone.utc).isoformat()})")
+for name in ("iat", "nbf", "exp"):
+    if name in claims:
+        v = int(claims[name])
+        print(f"{name:<10}: {v}  ({datetime.fromtimestamp(v, timezone.utc).isoformat()})  offset from now: {v - now:+d}s")

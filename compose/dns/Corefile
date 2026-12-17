@@ -1,0 +1,16 @@
+# CoreDNS for the private zone lab.internal. Everything else is forwarded.
+lab.internal:53 {
+    # Re-read the zone file when its SOA serial changes (checked every 5s).
+    file /zones/lab.internal.db {
+        reload 5s
+    }
+    log
+    errors
+}
+
+.:53 {
+    forward . /etc/resolv.conf
+    cache 30
+    log
+    errors
+}

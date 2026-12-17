@@ -23,8 +23,8 @@ Ticket: SUP-1007. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  {"ts": "2026-12-17T13:28:41.287+00:00", "level": "ERROR", "replica": "api1", "msg": "audit write failed", "error": "[Errno 28] No space left on device", "data_dir": "/data"}
-  {"ts": "2026-12-17T13:28:41.261+00:00", "level": "ERROR", "replica": "api2", "msg": "audit write failed", "error": "[Errno 28] No space left on device: '/data/audit.log'", "data_dir": "/data"}
+  {"ts": "2026-12-17T15:24:37.357+00:00", "level": "ERROR", "replica": "api1", "msg": "audit write failed", "error": "[Errno 28] No space left on device", "data_dir": "/data"}
+  {"ts": "2026-12-17T15:24:37.381+00:00", "level": "ERROR", "replica": "api2", "msg": "audit write failed", "error": "[Errno 28] No space left on device: '/data/audit.log'", "data_dir": "/data"}
   ```
 
 - **Conclusion:** Both replicas hit `Errno 28` (`ENOSPC`) in `/data`, though for different reasons.
@@ -61,11 +61,11 @@ Ticket: SUP-1007. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   COMMAND PID USER FD   TYPE DEVICE SIZE/OFF NLINK NODE NAME
-  sleep   471  app 3w   REG  0,168 33554432     0    4 /data/deleted-hog.bin (deleted)
+  sleep   218  app 3w   REG  0,180 33554432     0    3 /data/deleted-hog.bin (deleted)
   ```
 
-- **Conclusion:** PID `471` (`sleep`) holds file descriptor `3w` open to `/data/deleted-hog.bin (deleted)` (`33554432` bytes = 32 MiB, `NLINK=0`), preventing the kernel from freeing those blocks until the process closes the descriptor or exits.
+- **Conclusion:** PID `218` (`sleep`) holds file descriptor `3w` open to `/data/deleted-hog.bin (deleted)` (`33554432` bytes = 32 MiB, `NLINK=0`), preventing the kernel from freeing those blocks until the process closes the descriptor or exits.
 
 ## Conclusion
 
-Writes failed with `507` on `api1` because an unlinked `32 MiB` file was still held open by PID `471`, and on `api2` because `2046` empty files in `/data/spool` exhausted all `2048` inodes on the `/data` `tmpfs`. See [`evidence/diagnosis.txt`](evidence/diagnosis.txt) and [`evidence/cycle.txt`](evidence/cycle.txt).
+Writes failed with `507` on `api1` because an unlinked `32 MiB` file was still held open by PID `218`, and on `api2` because `2046` empty files in `/data/spool` exhausted all `2048` inodes on the `/data` `tmpfs`. See [`evidence/diagnosis.txt`](evidence/diagnosis.txt) and [`evidence/cycle.txt`](evidence/cycle.txt).

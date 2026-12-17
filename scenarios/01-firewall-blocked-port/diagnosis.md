@@ -12,11 +12,10 @@ Ticket: SUP-1001. All output excerpts are copied from [`evidence/diagnosis.txt`]
   * Connected to app.lab.internal (172.30.1.10) port 443
   * SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / RSASSA-PSS
   < HTTP/1.1 504 Gateway Time-out
-  < X-Upstream: 172.30.2.11:8000, 172.30.2.12:8000
-  http=504 total=4.009995s
+  < X-Upstream: 172.30.2.12:8000, 172.30.2.11:8000
   ```
 
-- **Conclusion:** DNS (`172.30.1.10`) and TLS succeeded. nginx tried both upstreams (`172.30.2.11:8000` and `172.30.2.12:8000`), hit the 2s `proxy_connect_timeout` twice (~4.01s total), and returned `504`.
+- **Conclusion:** DNS (`172.30.1.10`) and TLS succeeded. nginx tried both upstreams (`172.30.2.12:8000` and `172.30.2.11:8000`) and returned `504` (subsequent immediate requests hit `502` once nginx marked both upstreams failed for `fail_timeout=10s`).
 
 ## Step 2: Check nginx error logs
 
@@ -25,8 +24,9 @@ Ticket: SUP-1001. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  2026/12/17 13:22:15 [error] 31#31: *69 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.30.1.100, server: app.lab.internal, request: "GET /health HTTP/1.1", upstream: "http://172.30.2.11:8000/health", host: "app.lab.internal"
-  2026/12/17 13:22:17 [error] 31#31: *69 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.30.1.100, server: app.lab.internal, request: "GET /health HTTP/1.1", upstream: "http://172.30.2.12:8000/health", host: "app.lab.internal"
+  2026/12/17 15:21:33 [error] 30#30: *21 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.30.1.100, server: app.lab.internal, request: "GET /health HTTP/1.1", upstream: "http://172.30.2.12:8000/health", host: "app.lab.internal"
+  2026/12/17 15:21:35 [error] 30#30: *21 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.30.1.100, server: app.lab.internal, request: "GET /health HTTP/1.1", upstream: "http://172.30.2.11:8000/health", host: "app.lab.internal"
+  2026/12/17 15:21:35 [error] 30#30: *24 no live upstreams while connecting to upstream, client: 172.30.1.100, server: app.lab.internal, request: "GET /health HTTP/1.1", upstream: "http://api_backend/health", host: "app.lab.internal"
   ```
 
 - **Conclusion:** `110: Operation timed out` while connecting (not `111: Connection refused`), pointing to silent packet drops or a dead host rather than a stopped listener.
@@ -38,7 +38,7 @@ Ticket: SUP-1001. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+  3 packets transmitted, 3 received, 0% packet loss, time 2024ms
   nc: connect to api1.lab.internal (172.30.2.11) port 8000 (tcp) timed out: Operation now in progress
   nc: connect to api2.lab.internal (172.30.2.12) port 8000 (tcp) timed out: Operation now in progress
   Connection to db.lab.internal (172.30.2.20) 5432 port [tcp/postgresql] succeeded!
@@ -54,7 +54,7 @@ Ticket: SUP-1001. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   LISTEN 0      2048         0.0.0.0:8000       0.0.0.0:*    users:(("uvicorn",pid=1,fd=6))
-  {"replica":"api1","hostname":"api1","time_utc":"2026-12-17T13:22:30+00:00"}
+  {"replica":"api1","hostname":"api1","time_utc":"2026-12-17T15:21:45+00:00"}
   ```
 
 - **Conclusion:** Ruled out app crash and loopback-only binding. `uvicorn` is listening on `0.0.0.0:8000` and responds over `lo`. This also explains why `docker ps` still reported both replicas `(healthy)`.
@@ -66,12 +66,12 @@ Ticket: SUP-1001. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  13:22:33.753176 eth1  In  IP 172.30.2.100.48394 > 172.30.2.11.8000: Flags [S], seq 121379478, win 64240, options [mss 1460,sackOK,TS val 447751630 ecr 0,nop,wscale 7], length 0
-  13:22:34.785352 eth1  In  IP 172.30.2.100.48394 > 172.30.2.11.8000: Flags [S], seq 121379478, win 64240, options [mss 1460,sackOK,TS val 447752662 ecr 0,nop,wscale 7], length 0
-  13:22:35.813106 eth1  In  IP 172.30.2.100.48394 > 172.30.2.11.8000: Flags [S], seq 121379478, win 64240, options [mss 1460,sackOK,TS val 447753690 ecr 0,nop,wscale 7], length 0
+  15:21:48.034972 eth0  In  IP 172.30.2.100.43142 > 172.30.2.11.8000: Flags [S], seq 4164833346, win 64240, options [mss 1460,sackOK,TS val 454906488 ecr 0,nop,wscale 7], length 0
+  15:21:49.056793 eth0  In  IP 172.30.2.100.43142 > 172.30.2.11.8000: Flags [S], seq 4164833346, win 64240, options [mss 1460,sackOK,TS val 454907510 ecr 0,nop,wscale 7], length 0
+  15:21:50.081018 eth0  In  IP 172.30.2.100.43142 > 172.30.2.11.8000: Flags [S], seq 4164833346, win 64240, options [mss 1460,sackOK,TS val 454908534 ecr 0,nop,wscale 7], length 0
   ```
 
-- **Conclusion:** SYN packets arrive on `eth1`, and zero SYN-ACK or RST packets leave. A host-level firewall rule on `api1` is dropping inbound port `8000`.
+- **Conclusion:** SYN packets arrive on `eth0`, and zero SYN-ACK or RST packets leave. A host-level firewall rule on `api1` is dropping inbound port `8000`.
 
 ## Step 6: Inspect iptables rules and packet counters
 
@@ -80,12 +80,12 @@ Ticket: SUP-1001. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  Chain INPUT (policy ACCEPT 127 packets, 12016 bytes)
+  Chain INPUT (policy ACCEPT 99 packets, 9306 bytes)
   num   pkts bytes target     prot opt in     out     source               destination
   1       85  5020 DROP       6    --  !lo    *       0.0.0.0/0            0.0.0.0/0            tcp dpt:8000 /* SUP-1001 hardening */
   ```
 
-  (On `api2`, rule 1 showed `83 pkts 4900 bytes`.)
+  (On `api2`, rule 1 showed `57 pkts 3380 bytes`.)
 - **Conclusion:** Confirmed. Rule `#1` in the `INPUT` chain on both replicas silently drops non-loopback TCP traffic to port `8000`.
 
 ## Conclusion

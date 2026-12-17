@@ -16,8 +16,8 @@ capture_host "$f" "3. Kernel routing table and route lookup for 10.200.2.1 on vp
 
 # 4. Packet capture on wg0 during remote LAN ping (0 packets enter wg0).
 _capture_header "$f" "4. tcpdump -i wg0 on vpn-a while pinging 10.200.2.1 (and contrast with 10.99.0.2)" \
-  "vpn-a\$ timeout 6 tcpdump -nn -i wg0 -c 4   (during remote LAN ping + 1 tunnel ping)"
-docker exec -d supportops-vpn-a bash -c 'timeout 6 tcpdump -nn -i wg0 -c 4 > /tmp/wg0_cap.txt 2>&1'
+  "vpn-a\$ timeout 6 tcpdump -l -nn -i wg0 -c 2   (during remote LAN ping + 1 tunnel ping)"
+docker exec -d supportops-vpn-a bash -c 'timeout 6 tcpdump -l -nn -i wg0 -c 2 > /tmp/wg0_cap.txt 2>&1'
 sleep 1
 docker exec supportops-vpn-a ping -c 2 -W 1 -I 10.200.1.1 10.200.2.1 >/dev/null 2>&1 || true
 docker exec supportops-vpn-a ping -c 1 -W 1 10.99.0.2 >/dev/null 2>&1 || true

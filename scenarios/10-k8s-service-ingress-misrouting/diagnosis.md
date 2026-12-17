@@ -22,12 +22,12 @@ Ticket: SUP-1010. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   NAME                        READY   STATUS    RESTARTS   AGE   LABELS
-  api-79fd4d5b87-gtk7r        1/1     Running   0          41s   app=supportops-api,pod-template-hash=79fd4d5b87
-  api-79fd4d5b87-kltck        1/1     Running   0          33s   app=supportops-api,pod-template-hash=79fd4d5b87
+  api-5f4b4955cd-cxljj        1/1     Running   0          24s   app=supportops-api,pod-template-hash=5f4b4955cd
+  api-5f4b4955cd-vf2c7        1/1     Running   0          16s   app=supportops-api,pod-template-hash=5f4b4955cd
 
   NAME                 ENDPOINTS        AGE
-  endpoints/api        <none>           64s
-  endpoints/postgres   10.42.0.9:5432   65s
+  endpoints/api        <none>           4m1s
+  endpoints/postgres   10.42.0.7:5432   4m2s
   ```
 
 - **Conclusion:** Both API pods are `1/1 Running` with label `app=supportops-api`, yet `endpoints/api` is `<none>`.
@@ -53,12 +53,12 @@ Ticket: SUP-1010. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
 ## Step 4: Bypass Service/Ingress with `kubectl port-forward`
 
-- **Command:** `kubectl -n supportops port-forward pod/api-79fd4d5b87-gtk7r 18001:8000` + `curl -i http://127.0.0.1:18001/health`
+- **Command:** `kubectl -n supportops port-forward pod/api-5f4b4955cd-cxljj 18001:8000` + `curl -i http://127.0.0.1:18001/health`
 - **Output (excerpt):**
 
   ```text
   HTTP/1.1 200 OK
-  {"status":"ok","db":"ok","replica":"api-79fd4d5b87-gtk7r"}
+  {"status":"ok","db":"ok","replica":"api-5f4b4955cd-cxljj"}
   ```
 
 - **Conclusion:** Direct pod port-forward succeeded with `200 OK`, proving the pods and PostgreSQL are healthy and isolating the outage entirely to the Service selector.

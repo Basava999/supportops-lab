@@ -1,45 +1,45 @@
-# Acceptance cycle for scenario 03, started 2026-12-17T13:26:14Z
+# Acceptance cycle for scenario 03, started 2026-12-17T15:22:24Z
 # Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
 
-[13:26:14Z] STEP 1/6 verify (baseline, expect PASS)
+[15:22:24Z] STEP 1/6 verify (baseline, expect PASS)
   [PASS] curl with CA verification -> HTTP 200
   [PASS] openssl s_client verify_return_error + hostname check passed
   [PASS] certificate valid for > 14 days
-[13:26:15Z] baseline verify: PASS
+[15:22:25Z] baseline verify: PASS
 
-[13:26:15Z] STEP 2/6 inject
-[13:26:15Z] Minting 'expired' server certificate into volume supportops_certs
+[15:22:25Z] STEP 2/6 inject
+[15:22:25Z] Minting 'expired' server certificate into volume supportops_certs
 subject=CN = app.lab.internal, O = SupportOps Lab
-notBefore=Nov 17 13:26:16 2025 GMT
-notAfter=Nov 17 13:26:16 2026 GMT
+notBefore=Nov 17 15:22:26 2025 GMT
+notAfter=Nov 17 15:22:26 2026 GMT
 X509v3 Subject Alternative Name: 
     DNS:app.lab.internal, DNS:lb.lab.internal
-[13:26:16Z] Reloading nginx to serve the new certificate
-2026/12/17 13:26:16 [notice] 94#94: signal process started
+[15:22:27Z] Reloading nginx to serve the new certificate
+2026/12/17 15:22:27 [notice] 38#38: signal process started
 
-[13:26:17Z] STEP 3/6 verify (fault active, expect FAIL)
+[15:22:27Z] STEP 3/6 verify (fault active, expect FAIL)
   [FAIL] curl with CA verification failed (HTTP 000)
   [FAIL] openssl s_client verification failed
   [FAIL] certificate expires within 14 days or is already expired
-[13:26:18Z] verify with fault: FAIL
+[15:22:28Z] verify with fault: FAIL
 
-[13:26:18Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
-[13:26:31Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/03-expired-mismatched-tls-cert/evidence/diagnosis.txt
+[15:22:28Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[15:22:42Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/03-expired-mismatched-tls-cert/evidence/diagnosis.txt
 
-[13:26:31Z] STEP 5/6 fix
-[13:26:32Z] Minting valid 365-day server certificate into supportops_certs
+[15:22:42Z] STEP 5/6 fix
+[15:22:42Z] Minting valid 365-day server certificate into supportops_certs
 subject=CN = app.lab.internal, O = SupportOps Lab
-notBefore=Dec 17 12:26:32 2026 GMT
-notAfter=Dec 17 13:26:32 2027 GMT
+notBefore=Dec 17 14:22:43 2026 GMT
+notAfter=Dec 17 15:22:43 2027 GMT
 X509v3 Subject Alternative Name: 
     DNS:app.lab.internal, DNS:lb.lab.internal
-[13:26:33Z] Reloading nginx
-2026/12/17 13:26:33 [notice] 108#108: signal process started
+[15:22:43Z] Reloading nginx
+2026/12/17 15:22:44 [notice] 52#52: signal process started
 
-[13:26:33Z] STEP 6/6 verify (after fix, expect PASS)
+[15:22:44Z] STEP 6/6 verify (after fix, expect PASS)
   [PASS] curl with CA verification -> HTTP 200
   [PASS] openssl s_client verify_return_error + hostname check passed
   [PASS] certificate valid for > 14 days
-[13:26:34Z] verify after fix: PASS
+[15:22:45Z] verify after fix: PASS
 
-[13:26:34Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)
+[15:22:45Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

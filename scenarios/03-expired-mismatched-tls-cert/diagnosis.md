@@ -26,11 +26,11 @@ Ticket: SUP-1003. Output excerpts are copied from [`evidence/diagnosis.txt`](evi
   ```text
   verify error:num=10:certificate has expired
   Verify return code: 10 (certificate has expired)
-  Thu Dec 17 13:26:31 UTC 2026
+  Thu Dec 17 15:22:42 UTC 2026
   subject=CN = app.lab.internal, O = SupportOps Lab
   issuer=O = SupportOps Lab, CN = SupportOps Lab Root CA
-  notBefore=Nov 17 13:26:16 2025 GMT
-  notAfter=Nov 17 13:26:16 2026 GMT
+  notBefore=Nov 17 15:22:26 2025 GMT
+  notAfter=Nov 17 15:22:26 2026 GMT
   ```
 
 - **Output (excerpt from `mismatch.txt`):**
@@ -43,7 +43,7 @@ Ticket: SUP-1003. Output excerpts are copied from [`evidence/diagnosis.txt`](evi
       DNS:legacy.example.com
   ```
 
-- **Conclusion:** In the primary case, `notAfter=Nov 17 13:26:16 2026 GMT` is 30 days in the past relative to `Dec 17 13:26:31 UTC 2026`. In the mismatch variant, the cert was issued for `legacy.example.com` without `DNS:app.lab.internal` in `subjectAltName`.
+- **Conclusion:** In the primary case, `notAfter=Nov 17 15:22:26 2026 GMT` is 30 days in the past relative to `Dec 17 15:22:42 UTC 2026`. In the mismatch variant, the cert was issued for `legacy.example.com` without `DNS:app.lab.internal` in `subjectAltName`.
 
 ## Step 3: Check Prometheus blackbox metrics
 
@@ -52,7 +52,7 @@ Ticket: SUP-1003. Output excerpts are copied from [`evidence/diagnosis.txt`](evi
 
   ```text
   probe_success{job="blackbox-http"} = "0"
-  tls_days_to_expiry = "-30.00018291666552"
+  tls_days_to_expiry = "-30.00018802083201"
   ```
 
 - **Conclusion:** Blackbox HTTP probe (`probe_success=0`) failed, and `blackbox-tls` reported `-30.0` days to expiry (already expired 30 days ago).

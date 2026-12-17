@@ -5,11 +5,11 @@
 source "$(dirname "$0")/../../scripts/lib.sh"
 
 rc=0
-bad_pods=$(kubectl -n supportops get pods -l app=supportops-api --no-headers | grep -E 'CrashLoopBackOff|Error|ImagePullBackOff' || true)
+bad_pods=$(kubectl -n supportops get pods -l app=supportops-api --no-headers | awk '$2 != "1/1" && $3 != "Terminating"' || true)
 if [[ -z $bad_pods ]]; then
-  ok "no pods in CrashLoopBackOff or Error"
+  ok "all pods ready (1/1) and none in CrashLoopBackOff or Error"
 else
-  bad "crashing pods found: $bad_pods"
+  bad "unhealthy/crashing pods found: $bad_pods"
   rc=1
 fi
 

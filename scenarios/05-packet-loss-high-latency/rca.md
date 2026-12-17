@@ -13,20 +13,20 @@ Client requests to `https://app.lab.internal` experienced ~200ms–1.1s+ delays 
 
 ## Impact
 
-- Measured ICMP RTT to `api1` increased from `< 1ms` to `201.7ms` average with `10%` loss (`20` pings) and `6.7%` loss (`mtr`).
-- HTTPS `/whoami` TTFB ranged from `0.19s` to `1.16s`, and `/health` probes timed out at `5.00s` (`499` / `503`) when packet drops triggered TCP retransmissions.
-- Duration in the verified lab cycle: 51 seconds (`13:25:10Z` fault active to `13:26:01Z` verified fixed).
+- Measured ICMP RTT to `api1` increased from `< 1ms` to `202.4ms` average with `40%` loss (`20` pings) and `6.7%` loss (`mtr`).
+- HTTPS `/whoami` TTFB ranged from `0.20s` to `1.65s`, and `/health` probes hit `3.21s` (`verify.sh`) or timed out at `5.00s` (`499` in nginx logs) when packet drops triggered TCP retransmissions.
+- Duration in the verified lab cycle: 44 seconds (`15:23:18Z` fault verified to `15:24:02Z` fixed).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:25:05Z–13:25:08Z | Baseline verification passed (`0%` loss, `avg=0ms`, `/health` in `0.016s`). |
-| 13:25:09Z–13:25:10Z | `tc qdisc replace ... root netem loss 20% delay 200ms 30ms` applied to `api1` (`eth1`) and `api2` (`eth0`). |
-| 13:25:10Z–13:25:19Z | `verify.sh` confirmed `netem` present, `189ms` avg RTT, and `/health` timeout at `5.002s`. |
-| 13:25:20Z–13:25:59Z | Diagnosis ran `curl` timings, `ping`, `mtr`, `iperf3`, `tc qdisc show`, and correlated `nginx` vs `api1` logs. |
-| 13:25:59Z–13:26:00Z | `tc qdisc del dev <iface> root` removed `netem` on `api1` and `api2`. |
-| 13:26:01Z–13:26:05Z | Service verified healthy (`0%` loss, `avg=0ms`, `/health -> 200` in `0.015s`). |
+| 15:23:05Z–15:23:09Z | Baseline verification passed (`0%` loss, `avg=0ms`, `/health` in `0.016s`). |
+| 15:23:09Z–15:23:10Z | `tc qdisc replace ... root netem loss 20% delay 200ms 30ms` applied to `api1` (`eth0`) and `api2` (`eth1`). |
+| 15:23:11Z–15:23:18Z | `verify.sh` confirmed `netem` present, `192ms` avg RTT, and `/health` taking `3.207s`. |
+| 15:23:18Z–15:24:00Z | Diagnosis ran `curl` timings, `ping`, `mtr`, `iperf3`, `tc qdisc show`, and correlated `nginx` vs `api1` logs. |
+| 15:24:01Z–15:24:02Z | `tc qdisc del dev <iface> root` removed `netem` on `api1` and `api2`. |
+| 15:24:02Z–15:24:06Z | Service verified healthy (`0%` loss, `avg=0ms`, `/health -> 200` in `0.015s`). |
 
 ## Root cause
 

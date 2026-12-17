@@ -13,20 +13,20 @@ All external requests to `https://app.lab.internal` failed with `504 Gateway Tim
 
 ## Impact
 
-- 100% of external client requests through nginx failed with `504 Gateway Time-out` (~4.01s per request while nginx timed out against both replicas).
-- Duration in the verified lab cycle: 47 seconds (`13:22:01Z` fault active to `13:22:48Z` verified fixed).
+- 100% of external client requests through nginx failed with `504 Gateway Time-out` (followed by `502` once nginx marked both upstreams failed during `fail_timeout=10s`).
+- Duration in the verified lab cycle: 43 seconds (`15:21:19Z` fault active to `15:22:02Z` verified fixed).
 - Internal container health checks continued passing because they targeted `127.0.0.1:8000` over `lo`.
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:21:59Z | Baseline verification passed (`200 OK` on `/health`). |
-| 13:22:00Z | Firewall rule (`! -i lo -p tcp --dport 8000 -j DROP`) added on `api1` and `api2`. |
-| 13:22:01Z | `verify.sh` detected port `8000` unreachable and `504` on `/health`. |
-| 13:22:12Z–13:22:45Z | Diagnosis captured `nginx` timeout logs, `tcpdump` SYN retransmits, and `iptables` counters (`85` / `83` dropped packets). |
-| 13:22:45Z–13:22:46Z | `DROP` rule removed from `INPUT` chain on `api1` and `api2`. |
-| 13:22:47Z–13:22:48Z | Service verified healthy (`200 OK`). |
+| 15:21:17Z–15:21:18Z | Baseline verification passed (`200 OK` on `/health`). |
+| 15:21:18Z–15:21:19Z | Firewall rule (`! -i lo -p tcp --dport 8000 -j DROP`) added on `api1` and `api2`. |
+| 15:21:19Z–15:21:30Z | `verify.sh` detected port `8000` unreachable and `504` on `/health`. |
+| 15:21:31Z–15:21:59Z | Diagnosis captured `nginx` timeout logs, `tcpdump` SYN retransmits, and `iptables` counters (`85` / `57` dropped packets). |
+| 15:21:59Z–15:22:00Z | `DROP` rule removed from `INPUT` chain on `api1` and `api2`. |
+| 15:22:01Z–15:22:02Z | Service verified healthy (`200 OK`). |
 
 ## Root cause
 

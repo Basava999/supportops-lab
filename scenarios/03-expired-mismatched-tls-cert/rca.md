@@ -9,24 +9,24 @@
 
 ## Summary
 
-Clients failed to connect to `https://app.lab.internal` because nginx served an expired TLS certificate (`notAfter=Nov 17 13:26:16 2026 GMT`, 30 days past expiry). Replacing the certificate with a freshly issued certificate containing `DNS:app.lab.internal` and `DNS:lb.lab.internal` and reloading nginx restored service.
+Clients failed to connect to `https://app.lab.internal` because nginx served an expired TLS certificate (`notAfter=Nov 17 15:22:26 2026 GMT`, 30 days past expiry). Replacing the certificate with a freshly issued certificate containing `DNS:app.lab.internal` and `DNS:lb.lab.internal` and reloading nginx restored service.
 
 ## Impact
 
 - 100% of TLS-verifying clients failed to establish HTTPS connections (`Verify return code: 10 (certificate has expired)`).
-- Duration in the verified lab cycle: 17 seconds (`13:26:17Z` fault verified to `13:26:34Z` fixed verified).
+- Duration in the verified lab cycle: 17 seconds (`15:22:28Z` fault verified to `15:22:45Z` fixed verified).
 - A second tested variant (`mismatch.txt`) confirmed the same client failure (`Verify return code: 62 (hostname mismatch)`) when SANs omitted `app.lab.internal`.
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:26:14Z–13:26:15Z | Baseline verification passed (valid cert, > 14 days remaining, HTTP `200`). |
-| 13:26:15Z–13:26:16Z | Expired certificate minted (`notAfter=Nov 17 13:26:16 2026 GMT`) and loaded by nginx. |
-| 13:26:17Z–13:26:18Z | `verify.sh` confirmed `curl` TLS failure, `openssl` error 10, and `< 14` days remaining. |
-| 13:26:18Z–13:26:31Z | Diagnosis captured `curl -sv`, `curl -sk` (`200`), `openssl s_client`/`x509`, and Prometheus blackbox metrics (`-30.0` days). |
-| 13:26:32Z–13:26:33Z | Valid 365-day certificate minted (`notAfter=Dec 17 13:26:32 2027 GMT`) and nginx reloaded. |
-| 13:26:33Z–13:26:34Z | Service verified healthy (`Verify return code: 0 (ok)`, HTTP `200`). |
+| 15:22:24Z–15:22:25Z | Baseline verification passed (valid cert, > 14 days remaining, HTTP `200`). |
+| 15:22:25Z–15:22:27Z | Expired certificate minted (`notAfter=Nov 17 15:22:26 2026 GMT`) and loaded by nginx. |
+| 15:22:27Z–15:22:28Z | `verify.sh` confirmed `curl` TLS failure, `openssl` error 10, and `< 14` days remaining. |
+| 15:22:28Z–15:22:42Z | Diagnosis captured `curl -sv`, `curl -sk` (`200`), `openssl s_client`/`x509`, and Prometheus blackbox metrics (`-30.0` days). |
+| 15:22:42Z–15:22:44Z | Valid 365-day certificate minted (`notAfter=Dec 17 15:22:43 2027 GMT`) and nginx reloaded. |
+| 15:22:44Z–15:22:45Z | Service verified healthy (`Verify return code: 0 (ok)`, HTTP `200`). |
 
 ## Root cause
 

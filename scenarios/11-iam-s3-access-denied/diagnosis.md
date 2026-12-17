@@ -50,4 +50,4 @@ Ticket: SUP-1011. **Status: `UNVERIFIED`** (requires live AWS credentials and `m
 
 ## Conclusion
 
-Run `make inject S=11` and `make evidence S=11` against Mode B Terraform, then replace the placeholders above from [`evidence/diagnosis.txt`](evidence/diagnosis.txt).
+Run `make inject S=11` and `make evidence S=11` against Mode B Terraform, then replace the placeholders above from [`evidence/README.md`](evidence/README.md) (`evidence/diagnosis.txt`).

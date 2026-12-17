@@ -1,52 +1,52 @@
-# Acceptance cycle for scenario 07, started 2026-12-17T13:28:33Z
+# Acceptance cycle for scenario 07, started 2026-12-17T15:24:28Z
 # Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
 
-[13:28:33Z] STEP 1/6 verify (baseline, expect PASS)
-  [PASS] supportops-api1 /data blocks=1% inodes=1%
-  [PASS] supportops-api2 /data blocks=0% inodes=1%
-  [PASS] POST http://api1.lab.internal:8000/items -> 201
-  [PASS] POST http://api2.lab.internal:8000/items -> 201
-  [PASS] POST https://app.lab.internal/items -> 201
-[13:28:35Z] baseline verify: PASS
-
-[13:28:35Z] STEP 2/6 inject
-[13:28:35Z] Filling /data blocks on api1 via deleted-but-open file
-[13:28:36Z] Exhausting /data inodes on api2 via empty spool files
-bash: line 1: /data/spool/f_2046: No space left on device
-created 2046 empty files
-[13:28:38Z] Fault active on both replicas.
-
-[13:28:38Z] STEP 3/6 verify (fault active, expect FAIL)
-  [FAIL] supportops-api1 /data exhausted (blocks=100% inodes=1%)
-  [FAIL] supportops-api2 /data exhausted (blocks=0% inodes=100%)
-  [FAIL] POST http://api1.lab.internal:8000/items -> 507
-  [FAIL] POST http://api2.lab.internal:8000/items -> 507
-  [FAIL] POST https://app.lab.internal/items -> 507
-[13:28:40Z] verify with fault: FAIL
-
-[13:28:40Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
-[13:28:44Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/07-disk-full-inode-exhaustion/evidence/diagnosis.txt
-
-[13:28:44Z] STEP 5/6 fix
-[13:28:44Z] Releasing deleted-but-open file handle on api1
-[13:28:44Z] Removing /data/spool files on api2
-[13:28:45Z] supportops-api1 /data usage after fix:
-Filesystem      Size  Used Avail Use% Mounted on
-tmpfs            32M     0   32M   0% /data
-Filesystem     Inodes IUsed IFree IUse% Mounted on
-tmpfs            2048     2  2046    1% /data
-[13:28:45Z] supportops-api2 /data usage after fix:
-Filesystem      Size  Used Avail Use% Mounted on
-tmpfs            32M     0   32M   0% /data
-Filesystem     Inodes IUsed IFree IUse% Mounted on
-tmpfs            2048     1  2047    1% /data
-
-[13:28:46Z] STEP 6/6 verify (after fix, expect PASS)
+[15:24:29Z] STEP 1/6 verify (baseline, expect PASS)
   [PASS] supportops-api1 /data blocks=0% inodes=1%
   [PASS] supportops-api2 /data blocks=0% inodes=1%
   [PASS] POST http://api1.lab.internal:8000/items -> 201
   [PASS] POST http://api2.lab.internal:8000/items -> 201
   [PASS] POST https://app.lab.internal/items -> 201
-[13:28:48Z] verify after fix: PASS
+[15:24:31Z] baseline verify: PASS
 
-[13:28:48Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)
+[15:24:31Z] STEP 2/6 inject
+[15:24:31Z] Filling /data blocks on api1 via deleted-but-open file
+[15:24:32Z] Exhausting /data inodes on api2 via empty spool files
+created 2046 empty files
+bash: line 1: /data/spool/f_2046: No space left on device
+[15:24:34Z] Fault active on both replicas.
+
+[15:24:34Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] supportops-api1 /data exhausted (blocks=100% inodes=1%)
+  [FAIL] supportops-api2 /data exhausted (blocks=0% inodes=100%)
+  [FAIL] POST http://api1.lab.internal:8000/items -> 507
+  [FAIL] POST http://api2.lab.internal:8000/items -> 507
+  [FAIL] POST https://app.lab.internal/items -> 507
+[15:24:36Z] verify with fault: FAIL
+
+[15:24:36Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[15:24:40Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/07-disk-full-inode-exhaustion/evidence/diagnosis.txt
+
+[15:24:40Z] STEP 5/6 fix
+[15:24:40Z] Releasing deleted-but-open file handle on api1
+[15:24:40Z] Removing /data/spool files on api2
+[15:24:41Z] supportops-api1 /data usage after fix:
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            32M     0   32M   0% /data
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+tmpfs            2048     2  2046    1% /data
+[15:24:41Z] supportops-api2 /data usage after fix:
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            32M     0   32M   0% /data
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+tmpfs            2048     1  2047    1% /data
+
+[15:24:42Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] supportops-api1 /data blocks=0% inodes=1%
+  [PASS] supportops-api2 /data blocks=0% inodes=1%
+  [PASS] POST http://api1.lab.internal:8000/items -> 201
+  [PASS] POST http://api2.lab.internal:8000/items -> 201
+  [PASS] POST https://app.lab.internal/items -> 201
+[15:24:44Z] verify after fix: PASS
+
+[15:24:44Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

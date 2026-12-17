@@ -1,33 +1,33 @@
-# Acceptance cycle for scenario 02, started 2026-12-17T13:23:45Z
+# Acceptance cycle for scenario 02, started 2026-12-17T15:22:02Z
 # Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
 
-[13:23:45Z] STEP 1/6 verify (baseline, expect PASS)
+[15:22:02Z] STEP 1/6 verify (baseline, expect PASS)
   [PASS] db.lab.internal -> 172.30.2.20
   [PASS] db.lab.internal TTL=60s (<= 300s)
   [PASS] https://app.lab.internal/health -> 200
-[13:23:46Z] baseline verify: PASS
+[15:22:03Z] baseline verify: PASS
 
-[13:23:46Z] STEP 2/6 inject
-[13:23:46Z] Injecting broken zone file into supportops-dns (db -> 172.30.2.99, TTL 86400)
-[13:23:51Z] Fault active: db.lab.internal now resolves to 172.30.2.99
+[15:22:03Z] STEP 2/6 inject
+[15:22:04Z] Injecting broken zone file into supportops-dns (db -> 172.30.2.99, TTL 86400)
+[15:22:08Z] Fault active: db.lab.internal now resolves to 172.30.2.99
 
-[13:23:51Z] STEP 3/6 verify (fault active, expect FAIL)
+[15:22:08Z] STEP 3/6 verify (fault active, expect FAIL)
   [FAIL] db.lab.internal -> '172.30.2.99' (expected 172.30.2.20)
   [FAIL] db.lab.internal TTL='86400' (expected <= 300s)
   [FAIL] https://app.lab.internal/health -> 503
-[13:23:54Z] verify with fault: FAIL
+[15:22:11Z] verify with fault: FAIL
 
-[13:23:54Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
-[13:24:02Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/02-dns-misconfiguration/evidence/diagnosis.txt
+[15:22:11Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[15:22:19Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/02-dns-misconfiguration/evidence/diagnosis.txt
 
-[13:24:02Z] STEP 5/6 fix
-[13:24:03Z] Restoring clean zone file in supportops-dns (serial=1797513843)
-[13:24:05Z] Fixed: db.lab.internal resolves to 172.30.2.20
+[15:22:19Z] STEP 5/6 fix
+[15:22:19Z] Restoring clean zone file in supportops-dns (serial=1797520939)
+[15:22:23Z] Fixed: db.lab.internal resolves to 172.30.2.20
 
-[13:24:05Z] STEP 6/6 verify (after fix, expect PASS)
+[15:22:23Z] STEP 6/6 verify (after fix, expect PASS)
   [PASS] db.lab.internal -> 172.30.2.20
   [PASS] db.lab.internal TTL=60s (<= 300s)
   [PASS] https://app.lab.internal/health -> 200
-[13:24:06Z] verify after fix: PASS
+[15:22:24Z] verify after fix: PASS
 
-[13:24:06Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)
+[15:22:24Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

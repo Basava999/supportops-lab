@@ -27,6 +27,7 @@ jobs:
         run: |
           cp .env.example .env
           docker compose -f compose/docker-compose.yml --env-file .env config -q
+          docker compose -f compose/docker-compose.yml -f compose/docker-compose.skew.yml --env-file .env config -q
           docker compose -f compose/docker-compose.yml --env-file .env --profile auth --profile vpn config -q
 
   terraform:

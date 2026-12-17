@@ -20,7 +20,7 @@ capture_tb "$f" "4. Is the port reachable? (TCP connect test, plus a contrast po
 capture_host "$f" "5. Is the app listening? (inside api1)" docker exec supportops-api1 ss -tlnp
 
 capture_host "$f" "6. Does the app answer locally? (inside api1, bypassing the network)" \
-  docker exec supportops-api1 curl -s --max-time 3 http://127.0.0.1:8000/whoami
+  bash -c 'docker exec supportops-api1 curl -s --max-time 3 http://127.0.0.1:8000/whoami; echo'
 
 # 7. Packet capture: start tcpdump in api1's namespace, then send one SYN from the toolbox.
 _capture_header "$f" "7. Packet capture on api1 while the toolbox connects" \

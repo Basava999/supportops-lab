@@ -9,24 +9,24 @@ Ticket: SUP-1009. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  NAME                        READY   STATUS             RESTARTS     AGE   IP           NODE
-  api-78b6f4b59f-jlvfb        1/1     Running            0            21s   10.42.0.11   k3d-supportops-server-0
-  api-78b6f4b59f-vsplh        1/1     Running            0            21s   10.42.0.10   k3d-supportops-server-0
-  api-7c8696577d-bhg2p        0/1     CrashLoopBackOff   1 (5s ago)   10s   10.42.0.12   k3d-supportops-server-0
-  postgres-7f475b6bcf-22h8f   1/1     Running            0            22s   10.42.0.9    k3d-supportops-server-0
+  NAME                        READY   STATUS             RESTARTS     AGE     IP           NODE
+  api-6cffd59f74-wdhm2        0/1     CrashLoopBackOff   1 (4s ago)   7s      10.42.0.15   k3d-supportops-server-0
+  api-75647d978-5cg5p         1/1     Running            0            58s     10.42.0.13   k3d-supportops-server-0
+  api-75647d978-c8whw         1/1     Running            0            50s     10.42.0.14   k3d-supportops-server-0
+  postgres-7f475b6bcf-678cg   1/1     Running            0            3m35s   10.42.0.7    k3d-supportops-server-0
   ```
 
-- **Conclusion:** Confirmed `api-7c8696577d-bhg2p` is in `CrashLoopBackOff` (`RESTARTS=1`), while `postgres` and the two old `api` pods are `1/1 Running`.
+- **Conclusion:** Confirmed `api-6cffd59f74-wdhm2` is in `CrashLoopBackOff` (`RESTARTS=1`), while `postgres` and the two old `api` pods are `1/1 Running`.
 
 ## Step 2: Check namespace events and `kubectl describe pod`
 
-- **Command:** `kubectl -n supportops get events --sort-by=.lastTimestamp` and `kubectl -n supportops describe pod api-7c8696577d-bhg2p`
+- **Command:** `kubectl -n supportops get events --sort-by=.lastTimestamp` and `kubectl -n supportops describe pod api-6cffd59f74-wdhm2`
 - **Output (excerpt):**
 
   ```text
-  Normal   Pulled     7s (x2 over 9s)  kubelet  Container image "supportops/api:local" already present on machine
-  Normal   Started    7s (x2 over 9s)  kubelet  Container started
-  Warning  BackOff    4s (x2 over 5s)  kubelet  Back-off restarting failed container api in pod api-7c8696577d-bhg2p_supportops
+  Normal   Pulled     5s (x2 over 7s)  kubelet  spec.containers{api}: Container image "supportops/api:local" already present on machine and can be accessed by the pod
+  Normal   Started    5s (x2 over 6s)  kubelet  spec.containers{api}: Container started
+  Warning  BackOff    2s (x2 over 3s)  kubelet  spec.containers{api}: Back-off restarting failed container api in pod api-6cffd59f74-wdhm2_supportops(94a29468-2050-480e-a7de-51703a971c2d)
   ```
 
 - **Conclusion:** Image pull and scheduling succeeded (`Pulled`, `Started`); the container itself exited right after starting.
@@ -34,7 +34,7 @@ Ticket: SUP-1009. All output excerpts are copied from [`evidence/diagnosis.txt`]
 ## Step 3: Read previous container logs (`kubectl logs --previous`)
 
 - **Hypothesis:** Startup crashed due to an unhandled exception reading environment/ConfigMap settings.
-- **Command:** `kubectl -n supportops logs api-7c8696577d-bhg2p --previous`
+- **Command:** `kubectl -n supportops logs api-6cffd59f74-wdhm2 --previous`
 - **Output (excerpt):**
 
   ```text

@@ -1,40 +1,40 @@
-# Acceptance cycle for scenario 01, started 2026-12-17T13:21:58Z
+# Acceptance cycle for scenario 01, started 2026-12-17T15:21:16Z
 # Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
 
-[13:21:59Z] STEP 1/6 verify (baseline, expect PASS)
+[15:21:17Z] STEP 1/6 verify (baseline, expect PASS)
   [PASS] api1.lab.internal:8000 accepts TCP connections
   [PASS] api2.lab.internal:8000 accepts TCP connections
   [PASS] https://app.lab.internal/health -> 200
-[13:22:00Z] baseline verify: PASS
+[15:21:18Z] baseline verify: PASS
 
-[13:22:00Z] STEP 2/6 inject
-[13:22:00Z] Adding iptables DROP for tcp/8000 (non-loopback) inside supportops-api1's network namespace
-[13:22:00Z] Adding iptables DROP for tcp/8000 (non-loopback) inside supportops-api2's network namespace
-[13:22:01Z] Fault injected. Customers should now see 504 Gateway Timeout.
+[15:21:18Z] STEP 2/6 inject
+[15:21:18Z] Adding iptables DROP for tcp/8000 (non-loopback) inside supportops-api1's network namespace
+[15:21:19Z] Adding iptables DROP for tcp/8000 (non-loopback) inside supportops-api2's network namespace
+[15:21:19Z] Fault injected. Customers should now see 504 Gateway Timeout.
 
-[13:22:01Z] STEP 3/6 verify (fault active, expect FAIL)
+[15:21:19Z] STEP 3/6 verify (fault active, expect FAIL)
   [FAIL] api1.lab.internal:8000 does not accept TCP connections
   [FAIL] api2.lab.internal:8000 does not accept TCP connections
   [FAIL] https://app.lab.internal/health -> 504
-[13:22:12Z] verify with fault: FAIL
+[15:21:30Z] verify with fault: FAIL
 
-[13:22:12Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
-[13:22:45Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/01-firewall-blocked-port/evidence/diagnosis.txt
+[15:21:30Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[15:21:59Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/01-firewall-blocked-port/evidence/diagnosis.txt
 
-[13:22:45Z] STEP 5/6 fix
-[13:22:45Z] Removing tcp/8000 DROP rules in supportops-api1
+[15:21:59Z] STEP 5/6 fix
+[15:21:59Z] Removing tcp/8000 DROP rules in supportops-api1
 deleted INPUT rule #1
 Chain INPUT (policy ACCEPT 127 packets, 12016 bytes)
 num   pkts bytes target     prot opt in     out     source               destination         
-[13:22:46Z] Removing tcp/8000 DROP rules in supportops-api2
+[15:22:00Z] Removing tcp/8000 DROP rules in supportops-api2
 deleted INPUT rule #1
-Chain INPUT (policy ACCEPT 112 packets, 10840 bytes)
+Chain INPUT (policy ACCEPT 117 packets, 11400 bytes)
 num   pkts bytes target     prot opt in     out     source               destination         
 
-[13:22:47Z] STEP 6/6 verify (after fix, expect PASS)
+[15:22:01Z] STEP 6/6 verify (after fix, expect PASS)
   [PASS] api1.lab.internal:8000 accepts TCP connections
   [PASS] api2.lab.internal:8000 accepts TCP connections
   [PASS] https://app.lab.internal/health -> 200
-[13:22:48Z] verify after fix: PASS
+[15:22:02Z] verify after fix: PASS
 
-[13:22:48Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)
+[15:22:02Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

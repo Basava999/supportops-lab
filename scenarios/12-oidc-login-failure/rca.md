@@ -15,23 +15,23 @@ OIDC authentication failed in two stages: Keycloak rejected `/auth` redirects (`
 
 - 100% of OIDC login redirects and `/me` authenticated API calls failed.
 - Unauthenticated endpoints (`/health`, `/whoami`) were unaffected.
-- Duration in the verified lab cycle: 12 seconds (`13:50:57Z` fault active to `13:51:09Z` fixed).
+- Duration in the verified lab cycle: 14 seconds (`15:34:48Z` fault active to `15:35:02Z` fixed).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:50:46Z–13:50:48Z | Baseline verification passed (`200` on `/auth` and `/me` for `alice`). |
-| 13:50:48Z–13:50:57Z | Keycloak `redirectUris` changed to `https://old.lab.internal/callback`; `api1`/`api2` recreated with `-15m` clock skew (`libfaketime`). |
-| 13:50:57Z–13:50:58Z | `verify.sh` confirmed `/auth -> 400` and `/me -> 401` (`token not yet valid (iat)`). |
-| 13:50:58Z–13:51:01Z | Diagnosis captured `400` redirect trace, Keycloak `invalid_redirect_uri` log, `jwt-decode` claims, `401` response, and 15-minute `date -u` drift. |
-| 13:51:01Z–13:51:09Z | Restored `https://app.lab.internal/callback` in Keycloak and recreated `api1`/`api2` synced to true UTC. |
-| 13:51:09Z–13:51:10Z | Service verified healthy (`200` on `/auth` and `/me`). |
+| 15:34:37Z–15:34:39Z | Baseline verification passed (`200` on `/auth` and `/me` for `alice`). |
+| 15:34:39Z–15:34:48Z | Keycloak `redirectUris` changed to `https://old.lab.internal/callback`; `api1`/`api2` recreated with `-15m` clock skew (`libfaketime`). |
+| 15:34:48Z–15:34:49Z | `verify.sh` confirmed `/auth -> 400` and `/me -> 401` (`token not yet valid (iat)`). |
+| 15:34:49Z–15:34:53Z | Diagnosis captured `400` redirect trace, Keycloak `invalid_redirect_uri` log, `jwt-decode` claims, `401` response, and 15-minute `date -u` drift. |
+| 15:34:53Z–15:35:02Z | Restored `https://app.lab.internal/callback` in Keycloak and recreated `api1`/`api2` synced to true UTC. |
+| 15:35:02Z–15:35:03Z | Service verified healthy (`200` on `/auth` and `/me`). |
 
 ## Root cause
 
 1. Client `supportops-app` in Keycloak had a stale `redirectUris` entry (`https://old.lab.internal/callback`).
-2. `api1` and `api2` ran with a 15-minute clock offset behind Keycloak (`1797514560` vs `1797515459`) while `OIDC_LEEWAY_SECONDS` was `0`.
+2. `api1` and `api2` ran with a 15-minute clock offset behind Keycloak (`1797520789` vs `1797521689`) while `OIDC_LEEWAY_SECONDS` was `0`.
 
 ## Contributing factors
 

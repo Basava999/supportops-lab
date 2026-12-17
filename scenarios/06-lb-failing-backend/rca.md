@@ -13,20 +13,20 @@ Roughly half of all requests to `https://app.lab.internal/items` failed with `50
 
 ## Impact
 
-- 6 of 10 `/items` requests failed during verification (`500 Internal Server Error`) whenever nginx round-robined to `api2` (`172.30.2.12:8000`).
+- 5 of 10 `/items` requests failed during verification (`500 Internal Server Error`) whenever nginx round-robined to `api2` (`172.30.2.12:8000`).
 - `/whoami` remained `200 OK` across both replicas.
-- Duration in the verified lab cycle: 10 seconds (`13:28:18Z` fault active to `13:28:28Z` fixed).
+- Duration in the verified lab cycle: 9 seconds (`15:24:15Z` fault active to `15:24:24Z` fixed).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:28:11Z–13:28:15Z | Baseline verification passed (`10/10` `/items` `200`, both `api1` and `api2` serving). |
-| 13:28:15Z–13:28:18Z | `api2` recreated with `API2_DB_PASSWORD=wrong-password-sup1006`. |
-| 13:28:18Z–13:28:22Z | `verify.sh` observed `6/10` `/items` failures while both replicas served `/whoami`. |
-| 13:28:22Z–13:28:25Z | Diagnosis correlated `X-Upstream`, nginx logs, direct `/health`, and `api2` PostgreSQL auth failure logs. |
-| 13:28:25Z–13:28:28Z | `api2` recreated with valid `.env` `POSTGRES_PASSWORD`; `/health` returned `200`. |
-| 13:28:28Z–13:28:32Z | Service verified healthy (`10/10` `200`, both replicas serving). |
+| 15:24:07Z–15:24:10Z | Baseline verification passed (`10/10` `/items` `200`, both `api1` and `api2` serving). |
+| 15:24:11Z–15:24:15Z | `api2` recreated with `API2_DB_PASSWORD=wrong-password-sup1006`. |
+| 15:24:15Z–15:24:18Z | `verify.sh` observed `5/10` `/items` failures while both replicas served `/whoami`. |
+| 15:24:18Z–15:24:21Z | Diagnosis correlated `X-Upstream`, nginx logs, direct `/health`, and `api2` PostgreSQL auth failure logs. |
+| 15:24:21Z–15:24:24Z | `api2` recreated with valid `.env` `POSTGRES_PASSWORD`; `/health` returned `200`. |
+| 15:24:24Z–15:24:28Z | Service verified healthy (`10/10` `200`, both replicas serving). |
 
 ## Root cause
 

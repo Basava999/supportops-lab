@@ -15,6 +15,7 @@ tmp_env="$(mktemp)"
 cp .env.example "$tmp_env"
 env_arg=$(cygpath -m "$tmp_env" 2>/dev/null || printf '%s' "$tmp_env")
 docker compose -f compose/docker-compose.yml --env-file "$env_arg" --profile auth --profile vpn config -q || rc=1
+docker compose -f compose/docker-compose.yml -f compose/docker-compose.skew.yml --env-file "$env_arg" config -q || rc=1
 rm -f "$tmp_env"
 
 log "markdownlint"

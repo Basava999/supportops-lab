@@ -15,17 +15,17 @@ Traefik Ingress returned `503 Service Unavailable` (`no available server`) for `
 
 - 100% of external requests through `api-ingress` returned `503 Service Unavailable`.
 - All backend pods remained `1/1 Running` and healthy (`200 OK` via `port-forward`).
-- Duration in the verified lab cycle: 7 seconds (`13:40:37Z` Service patched to `13:40:44Z` Service restored and verified).
+- Duration in the verified lab cycle: 8 seconds (`15:33:37Z` Service patched to `15:33:45Z` Service restored and verified).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:40:36Z–13:40:37Z | Baseline verification passed (`endpoints/api` populated with `10.42.0.13`, `10.42.0.14`; Ingress `200`). |
-| 13:40:37Z–13:40:39Z | `service/api` selector patched to `app=supportops-api-v2`; `endpoints/api` became `<none>`. |
-| 13:40:39Z | `verify.sh` confirmed empty endpoints and `503` on Ingress `/health`. |
-| 13:40:40Z–13:40:43Z | Diagnosis captured `503 no available server`, pod labels, `describe svc/ingress`, and `200 OK` via `kubectl port-forward`. |
-| 13:40:43Z–13:40:44Z | Reapplied `k8s/api-service.yaml`; endpoints repopulated (`10.42.0.13:8000,10.42.0.14:8000`) and verified `200`. |
+| 15:33:36Z–15:33:37Z | Baseline verification passed (`endpoints/api` populated with `10.42.0.16`, `10.42.0.17`; Ingress `200`). |
+| 15:33:37Z | `service/api` selector patched to `app=supportops-api-v2`; `endpoints/api` became `<none>`. |
+| 15:33:40Z | `verify.sh` confirmed empty endpoints and `503` on Ingress `/health`. |
+| 15:33:40Z–15:33:45Z | Diagnosis captured `503 no available server`, pod labels, `describe svc/ingress`, and `200 OK` via `kubectl port-forward`. |
+| 15:33:45Z–15:33:46Z | Reapplied `k8s/api-service.yaml`; endpoints repopulated (`10.42.0.16:8000,10.42.0.17:8000`) and verified `200`. |
 
 ## Root cause
 

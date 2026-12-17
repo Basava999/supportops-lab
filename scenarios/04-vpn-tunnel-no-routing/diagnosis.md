@@ -10,20 +10,20 @@ Ticket: SUP-1004. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   --- vpn-a ---
-  peer: uMf542PtMEBmcKN5tylldK4tyKOSEpRrpoWzeAfs+CA=
+  peer: qtgDXJQPyetu20vgqz8VXTCNa8mi+6/zG4JFBWChJC4=
     endpoint: 172.30.10.20:51820
     allowed ips: 10.99.0.2/32
-    latest handshake: 16 seconds ago
+    latest handshake: 17 seconds ago
     transfer: 1.80 KiB received, 1.89 KiB sent
 
   --- vpn-b ---
-  peer: k0rYOBq4d5rIYgqBM93Iez0biK3JFnIDIORHFJB0ORw=
+  peer: uawpEED5qBCFzo8FpTqGyJfbwFxoI8uD9KF3hnLNuBg=
     endpoint: 172.30.10.10:51820
     allowed ips: 10.99.0.1/32, 10.200.1.0/24
-    latest handshake: 16 seconds ago
+    latest handshake: 17 seconds ago
   ```
 
-- **Conclusion:** Tunnel handshake is active (`16 seconds ago`), but `vpn-a`'s `allowed ips` lists only `10.99.0.2/32` and omits Site B's subnet `10.200.2.0/24`.
+- **Conclusion:** Tunnel handshake is active (`17 seconds ago`), but `vpn-a`'s `allowed ips` lists only `10.99.0.2/32` and omits Site B's subnet `10.200.2.0/24`.
 
 ## Step 2: Contrast tunnel IP ping vs remote LAN ping
 
@@ -32,13 +32,13 @@ Ticket: SUP-1004. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   --- 10.99.0.2 ping statistics ---
-  3 packets transmitted, 3 received, 0% packet loss, time 2052ms
-  rtt min/avg/max/mdev = 0.429/0.584/0.869/0.201 ms
+  3 packets transmitted, 3 received, 0% packet loss, time 2033ms
+  rtt min/avg/max/mdev = 0.383/0.433/0.504/0.051 ms
   --- remote LAN ---
-  3 packets transmitted, 0 received, 100% packet loss, time 2056ms
+  3 packets transmitted, 0 received, 100% packet loss, time 2055ms
   ```
 
-- **Conclusion:** The WireGuard tunnel data plane (`10.99.0.1 <-> 10.99.0.2`) works cleanly (`0.584ms` RTT), while `10.200.1.1 -> 10.200.2.1` suffers `100%` loss.
+- **Conclusion:** The WireGuard tunnel data plane (`10.99.0.1 <-> 10.99.0.2`) works cleanly (`0.433ms` RTT), while `10.200.1.1 -> 10.200.2.1` suffers `100%` loss.
 
 ## Step 3: Inspect kernel routing table and `ip route get`
 
@@ -54,7 +54,20 @@ Ticket: SUP-1004. All output excerpts are copied from [`evidence/diagnosis.txt`]
   10.200.2.1 from 10.200.1.1 via 172.30.10.1 dev eth0 uid 0
   ```
 
-- **Conclusion:** There is no route for `10.200.2.0/24 dev wg0`, so the kernel sends `10.200.2.1` packets out the default gateway (`172.30.10.1 dev eth0`) unencrypted instead of into `wg0` (`tcpdump -i wg0` confirms no remote-LAN traffic enters `wg0`). Even if a route existed, WireGuard would drop `10.200.2.0/24` packets without `10.200.2.0/24` in `AllowedIPs`.
+- **Conclusion:** There is no route for `10.200.2.0/24 dev wg0`, so the kernel sends `10.200.2.1` packets out the default gateway (`172.30.10.1 dev eth0`) unencrypted instead of into `wg0`.
+
+## Step 4: Confirm with `tcpdump -i wg0`
+
+- **Command:** `timeout 6 tcpdump -l -nn -i wg0 -c 2` (during remote LAN ping + 1 tunnel ping)
+- **Output (excerpt):**
+
+  ```text
+  15:26:02.092707 IP 10.99.0.1 > 10.99.0.2: ICMP echo request, id 35, seq 1, length 64
+  15:26:02.093086 IP 10.99.0.2 > 10.99.0.1: ICMP echo reply, id 35, seq 1, length 64
+  2 packets captured
+  ```
+
+- **Conclusion:** `wg0` carries `10.99.0.1 <-> 10.99.0.2` tunnel traffic normally, while zero `10.200.2.1` packets ever reach `wg0`. Even if a route existed, WireGuard would drop `10.200.2.0/24` packets without `10.200.2.0/24` in `AllowedIPs`.
 
 ## Conclusion
 

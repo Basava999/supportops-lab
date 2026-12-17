@@ -1,6 +1,6 @@
 # Diagnosis log: <scenario>
 
-Ticket: SUP-XXXX. All output excerpts are copied from files in [`evidence/`](evidence/).
+Ticket: SUP-XXXX. All output excerpts are copied from files in `evidence/`.
 
 ## Step 1: <hypothesis>
 

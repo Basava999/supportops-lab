@@ -9,12 +9,12 @@ Ticket: SUP-1005. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  req=1 code=200 connect=0.001502s ttfb=0.657567s total=0.657665s
-  req=2 code=200 connect=0.003595s ttfb=1.158222s total=1.158311s
-  req=3 code=200 connect=0.001593s ttfb=0.189940s total=0.190016s
+  req=1 code=200 connect=0.001453s ttfb=1.646668s total=1.646762s
+  req=2 code=200 connect=0.003767s ttfb=0.408344s total=0.408424s
+  req=3 code=200 connect=0.001465s ttfb=0.219531s total=0.219779s
   ```
 
-- **Conclusion:** TCP connect to nginx (`connect=~1.5ms`) is fast, while time-to-first-byte (`ttfb=0.19s–1.16s`) is slow and variable, isolating the delay to the nginx-to-API hop or the API itself.
+- **Conclusion:** TCP connect to nginx (`connect=~1.5ms`) is fast, while time-to-first-byte (`ttfb=0.20s–1.65s`) is slow and variable, isolating the delay to the nginx-to-API hop or the API itself.
 
 ## Step 2: Compare ICMP ping to api1 vs a healthy baseline host on the same subnet
 
@@ -24,14 +24,14 @@ Ticket: SUP-1005. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   --- api1.lab.internal ping statistics ---
-  20 packets transmitted, 18 received, 10% packet loss, time 3817ms
-  rtt min/avg/max/mdev = 171.345/201.729/227.916/18.273 ms, pipe 2
+  20 packets transmitted, 12 received, 40% packet loss, time 3833ms
+  rtt min/avg/max/mdev = 171.103/202.366/227.320/19.129 ms, pipe 2
   --- db.lab.internal ping statistics ---
-  5 packets transmitted, 5 received, 0% packet loss, time 814ms
-  rtt min/avg/max/mdev = 0.083/0.182/0.502/0.160 ms
+  5 packets transmitted, 5 received, 0% packet loss, time 810ms
+  rtt min/avg/max/mdev = 0.074/0.137/0.292/0.078 ms
   ```
 
-- **Conclusion:** `api1` has `~202ms` average RTT and `10%` loss in this sample, while `db.lab.internal` on the same bridge has `0.182ms` RTT and `0%` loss. This rules out the bridge/host network as a whole and narrows it to the API endpoints.
+- **Conclusion:** `api1` has `~202ms` average RTT and `40%` loss in this sample, while `db.lab.internal` on the same bridge has `0.137ms` RTT and `0%` loss. This rules out the bridge/host network as a whole and narrows it to the API endpoints.
 
 ## Step 3: Check hop-by-hop loss and latency with `mtr` and throughput with `iperf3`
 
@@ -40,13 +40,13 @@ Ticket: SUP-1005. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   HOST: toolbox                     Loss%   Snt   Last   Avg  Best  Wrst StDev
-    1.|-- 172.30.2.11                6.7%    15  192.1 201.2 173.9 226.2  19.2
+    1.|-- 172.30.2.11                6.7%    15  213.2 209.7 187.5 228.3  11.8
 
-  [  5]   0.00-5.00   sec  73.6 MBytes   123 Mbits/sec    0             sender
-  [  5]   0.00-5.46   sec  73.6 MBytes   113 Mbits/sec                  receiver
+  [  5]   0.00-5.01   sec  74.0 MBytes   124 Mbits/sec    1             sender
+  [  5]   0.00-7.60   sec  74.0 MBytes  81.7 Mbits/sec                  receiver
   ```
 
-- **Conclusion:** `mtr` confirms direct-hop delay (`201.2ms` avg) and loss (`6.7%` over 15 probes) on `172.30.2.11`. `iperf3` shows TCP throughput of `123 Mbits/sec` (sender) / `113 Mbits/sec` (receiver), throttled well below normal loopback/bridge multi-Gbps speeds by the ~200ms RTT BDP limit.
+- **Conclusion:** `mtr` confirms direct-hop delay (`209.7ms` avg) and loss (`6.7%` over 15 probes) on `172.30.2.11`. `iperf3` shows TCP throughput of `124 Mbits/sec` (sender, `1` retransmit) / `81.7 Mbits/sec` (receiver), throttled well below normal bridge speeds by the ~200ms RTT BDP limit.
 
 ## Step 4: Compare nginx `upstream_time` vs API app logs and check `tc qdisc`
 
@@ -56,18 +56,18 @@ Ticket: SUP-1005. All output excerpts are copied from [`evidence/diagnosis.txt`]
 
   ```text
   # nginx:
-  {"time":"2026-12-17T13:25:22+00:00","request":"GET /whoami HTTP/1.1","status":200,"upstream":"172.30.2.11:8000","request_time":0.208,"upstream_time":"0.209"}
+  {"time":"2026-12-17T15:23:22+00:00","request":"GET /whoami HTTP/1.1","status":200,"upstream":"172.30.2.11:8000","request_time":0.902,"upstream_time":"0.902"}
   # api1 app log:
-  {"ts": "2026-12-17T13:25:21.374+00:00", "level": "INFO", "replica": "api1", "msg": "request", "method": "GET", "path": "/whoami", "status": 200, "duration_ms": 1.2}
+  {"ts": "2026-12-17T15:23:20.864+00:00", "level": "INFO", "replica": "api1", "msg": "request", "method": "GET", "path": "/whoami", "status": 200, "duration_ms": 0.7}
   # tc qdisc show:
   --- supportops-api1 ---
-  qdisc netem 8002: dev eth1 root refcnt 9 limit 1000 delay 200ms  30ms loss 20% seed 16473825645922080654
+  qdisc netem 8004: dev eth0 root refcnt 9 limit 1000 delay 200ms  30ms loss 20% seed 8502105101303527073
   --- supportops-api2 ---
-  qdisc netem 8003: dev eth0 root refcnt 9 limit 1000 delay 200ms  30ms loss 20% seed 1241660723420310148
+  qdisc netem 8005: dev eth1 root refcnt 9 limit 1000 delay 200ms  30ms loss 20% seed 13484571226828502190
   ```
 
-- **Conclusion:** App processing took `1.2ms`, while nginx waited `209ms` (and up to `4.997s` on dropped packets). `tc qdisc show` confirms `netem delay 200ms 30ms loss 20%` on both replicas' `172.30.2.x` interfaces (`eth1` on `api1`, `eth0` on `api2`).
+- **Conclusion:** App processing took `0.7ms`, while nginx waited `0.902s` (and up to `5.001s` with `499` client timeouts on dropped packets). `tc qdisc show` confirms `netem delay 200ms 30ms loss 20%` on both replicas' `172.30.2.x` interfaces (`eth0` on `api1`, `eth1` on `api2`).
 
 ## Conclusion
 
-A `tc netem` queueing discipline (`delay 200ms 30ms loss 20%`) on the `app`-network interface of both `api1` and `api2` injected ~200ms latency and packet loss, explaining why app-internal timings looked normal (`~1ms`) while client requests stalled. See [`evidence/diagnosis.txt`](evidence/diagnosis.txt) and [`evidence/cycle.txt`](evidence/cycle.txt).
+A `tc netem` queueing discipline (`delay 200ms 30ms loss 20%`) on the `app`-network interface of both `api1` and `api2` injected ~200ms latency and packet loss, explaining why app-internal timings looked normal (`~0.7ms`) while client requests stalled. See [`evidence/diagnosis.txt`](evidence/diagnosis.txt) and [`evidence/cycle.txt`](evidence/cycle.txt).

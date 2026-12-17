@@ -15,18 +15,18 @@ A rollout of `deployment/api` in the `supportops` namespace stalled in `CrashLoo
 
 - New pods failed immediately (`CrashLoopBackOff`), blocking deployment rollouts.
 - Existing `2/2` pods in the prior ReplicaSet remained healthy (`RollingUpdate` default), keeping Ingress `/health` at `200`.
-- Duration in the verified lab cycle: 28 seconds (`13:39:46Z` ConfigMap patched to `13:40:14Z` clean rollout completed).
+- Duration in the verified lab cycle: 24 seconds (`15:33:08Z` ConfigMap patched to `15:33:32Z` clean rollout completed).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:39:45Z–13:39:46Z | Baseline verification passed (`2/2` ready, Ingress `200`). |
-| 13:39:46Z–13:39:47Z | `configmap/api-config` patched with `DB_PORT="five432"` and `deployment/api` restarted. |
-| 13:39:55Z–13:39:56Z | `verify.sh` observed `api-7c8696577d-bhg2p` in `CrashLoopBackOff` (`RESTARTS=1`). |
-| 13:39:56Z–13:39:58Z | Diagnosis captured `get pods`, `get events`, `describe pod`, `logs --previous` (`ValueError`), and `get cm`. |
-| 13:39:58Z–13:40:14Z | Reapplied `k8s/configmap.yaml` (`DB_PORT="5432"`) and rolled out `deployment/api` cleanly. |
-| 13:40:14Z–13:40:15Z | Service verified healthy (`0` crashing pods, `2/2` ready, Ingress `200`). |
+| 15:33:07Z–15:33:08Z | Baseline verification passed (`2/2` ready, Ingress `200`). |
+| 15:33:08Z | `configmap/api-config` patched with `DB_PORT="five432"` and `deployment/api` restarted. |
+| 15:33:14Z–15:33:15Z | `verify.sh` observed `api-6cffd59f74-wdhm2` in `CrashLoopBackOff` (`RESTARTS=1`). |
+| 15:33:15Z–15:33:16Z | Diagnosis captured `get pods`, `get events`, `describe pod`, `logs --previous` (`ValueError`), and `get cm`. |
+| 15:33:17Z–15:33:32Z | Reapplied `k8s/configmap.yaml` (`DB_PORT="5432"`) and rolled out `deployment/api` cleanly. |
+| 15:33:32Z–15:33:33Z | Service verified healthy (`0` crashing pods, `2/2` ready, Ingress `200`). |
 
 ## Root cause
 

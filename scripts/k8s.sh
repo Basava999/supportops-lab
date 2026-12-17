@@ -81,14 +81,14 @@ case "${1:-}" in
     kubectl -n supportops rollout status deployment/api --timeout=120s
 
     log "Verifying Traefik Ingress at http://127.0.0.1:18080/health (Host: app.k8s.local)..."
-    for _ in $(seq 1 20); do
+    for _ in $(seq 1 60); do
       if curl --noproxy '*' -fsS --max-time 3 -H "Host: app.k8s.local" http://127.0.0.1:18080/health >/dev/null 2>&1; then
         log "k3d cluster '$CLUSTER' is ready."
         exit 0
       fi
       sleep 2
     done
-    log "k3d Ingress did not return 200 within 40s"
+    log "k3d Ingress did not return 200 within 120s"
     exit 1
     ;;
   down)

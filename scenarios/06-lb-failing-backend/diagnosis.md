@@ -23,8 +23,8 @@ Ticket: SUP-1006. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  {"replica":"api1","hostname":"api1","time_utc":"2026-12-17T13:28:23+00:00"}
-  {"replica":"api2","hostname":"api2","time_utc":"2026-12-17T13:28:23+00:00"}
+  {"replica":"api2","hostname":"api2","time_utc":"2026-12-17T15:24:19+00:00"}
+  {"replica":"api1","hostname":"api1","time_utc":"2026-12-17T15:24:19+00:00"}
   ```
 
 - **Conclusion:** Both replicas are up and serving `/whoami` (`200 OK`). That explains why a naive process/port check (`ss` or `/whoami`) misses the fault.
@@ -35,7 +35,7 @@ Ticket: SUP-1006. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  {"time":"2026-12-17T13:28:23+00:00",...,"request":"GET /items HTTP/1.1","status":500,"upstream":"172.30.2.12:8000","upstream_status":"500",...}
+  {"time":"2026-12-17T15:24:19+00:00","remote":"172.30.1.100","host":"app.lab.internal","request":"GET /items HTTP/1.1","status":500,"bytes":27,"upstream":"172.30.2.12:8000","upstream_status":"500","request_time":0.010,"upstream_time":"0.011","ssl_protocol":"TLSv1.3"}
   --- api2:8000/health ---
   {"status":"degraded","db":"error","error":"connection failed: connection to server at \"172.30.2.20\", port 5432 failed: FATAL:  password authentication failed for user \"supportops\"","replica":"api2"}
   http=503
@@ -49,7 +49,7 @@ Ticket: SUP-1006. All output excerpts are copied from [`evidence/diagnosis.txt`]
 - **Output (excerpt):**
 
   ```text
-  {"ts": "2026-12-17T13:28:23.614+00:00", "level": "ERROR", "replica": "api2", "msg": "list_items failed", "error": "connection failed: connection to server at \"172.30.2.20\", port 5432 failed: FATAL:  password authentication failed for user \"supportops\""}
+  {"ts": "2026-12-17T15:24:19.486+00:00", "level": "ERROR", "replica": "api2", "msg": "list_items failed", "error": "connection failed: connection to server at \"172.30.2.20\", port 5432 failed: FATAL:  password authentication failed for user \"supportops\""}
   ```
 
 - **Conclusion:** `api2` has an invalid `DB_PASSWORD`, while nginx keeps sending 50% of traffic to `api2` because `proxy_next_upstream` only retries on `error timeout` (not `http_500`) and open-source nginx does not poll `/health`.

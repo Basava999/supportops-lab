@@ -14,19 +14,19 @@ Cross-site traffic from `10.200.1.0/24` (`vpn-a`) to `10.200.2.0/24` (`vpn-b`) f
 ## Impact
 
 - 100% packet loss for LAN-to-LAN traffic (`10.200.1.1 -> 10.200.2.1`).
-- Tunnel-interface traffic (`10.99.0.1 -> 10.99.0.2`) remained operational (`0.584ms` RTT).
-- Duration in the verified lab cycle: 22 seconds (`13:43:33Z` fault injected to `13:43:55Z` fixed).
+- Tunnel-interface traffic (`10.99.0.1 -> 10.99.0.2`) remained operational (`0.433ms` RTT).
+- Duration in the verified lab cycle: 23 seconds (`15:25:41Z` fault injected to `15:26:04Z` fixed).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:43:28Z–13:43:33Z | Baseline verification passed (handshake active, tunnel ping and remote LAN ping passed). |
-| 13:43:33Z | `10.200.2.0/24` removed from `vpn-a` `AllowedIPs` and `ip route`. |
-| 13:43:33Z–13:43:40Z | `verify.sh` confirmed handshake and `10.99.0.2` ping still passed, while `10.200.2.1` ping failed. |
-| 13:43:40Z–13:43:54Z | Diagnosis captured `wg show`, `ping` contrast, `ip route` / `ip route get`, and `tcpdump -i wg0`. |
-| 13:43:55Z | Restored `allowed-ips 10.99.0.2/32,10.200.2.0/24` and `ip route replace 10.200.2.0/24 dev wg0`. |
-| 13:43:55Z–13:44:00Z | Service verified healthy (`0%` loss on both tunnel and remote LAN). |
+| 15:25:36Z–15:25:41Z | Baseline verification passed (handshake active, tunnel ping and remote LAN ping passed). |
+| 15:25:41Z | `10.200.2.0/24` removed from `vpn-a` `AllowedIPs` and `ip route`. |
+| 15:25:41Z–15:25:48Z | `verify.sh` confirmed handshake and `10.99.0.2` ping still passed, while `10.200.2.1` ping failed. |
+| 15:25:48Z–15:26:04Z | Diagnosis captured `wg show`, `ping` contrast, `ip route` / `ip route get`, and `tcpdump -i wg0`. |
+| 15:26:04Z | Restored `allowed-ips 10.99.0.2/32,10.200.2.0/24` and `ip route replace 10.200.2.0/24 dev wg0`. |
+| 15:26:05Z–15:26:10Z | Service verified healthy (`0%` loss on both tunnel and remote LAN). |
 
 ## Root cause
 

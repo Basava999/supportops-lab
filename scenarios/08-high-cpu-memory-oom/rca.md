@@ -9,24 +9,24 @@
 
 ## Summary
 
-`api1` reached `98.41%` CPU utilization due to runaway `stress-ng-cpu` worker processes, while `api2` suffered a kernel cgroup OOM kill (`anon-rss:259452kB`, `RestartCount=1`) and subsequently leaked `170 MiB` (`82.63%` of its `256 MiB` limit). Stopping `stress-ng` cleanly on `api1` and recreating `api2` restored normal CPU and memory headroom.
+`api1` reached `99.31%` CPU utilization due to runaway `stress-ng-cpu` worker processes, while `api2` suffered a kernel cgroup OOM kill (`anon-rss:259260kB`, `RestartCount=1`) and subsequently leaked `170 MiB` (`82.64%` of its `256 MiB` limit). Stopping `stress-ng` cleanly on `api1` and recreating `api2` restored normal CPU and memory headroom.
 
 ## Impact
 
 - `api1` CPU quota (`1.0` core) was saturated, degrading request scheduling latency under load.
 - `api2` was killed by the Linux OOM killer (`CONSTRAINT_MEMCG`), dropping in-flight connections before Docker restarted it (`RestartCount=1`).
-- Duration in the verified lab cycle: 25 seconds (`13:34:16Z` fault active to `13:34:41Z` fixed).
+- Duration in the verified lab cycle: 25 seconds (`15:24:55Z` fault active to `15:25:20Z` fixed).
 
 ## Timeline (UTC)
 
 | Time | Event |
 |------|-------|
-| 13:34:06Z–13:34:07Z | Baseline verification passed (`no stress-ng`, `RestartCount=0`, `api2` mem ratio `0.16`). |
-| 13:34:08Z–13:34:16Z | `stress-ng --cpu 2` started on `api1`; `/debug/leak` triggered cgroup OOM kill on `api2` (`call #4`), followed by `170 MiB` leak after restart. |
-| 13:34:16Z–13:34:18Z | `verify.sh` detected `stress-ng` on `api1`, `RestartCount=1`, and `api2` memory ratio `0.83`. |
-| 13:34:18Z–13:34:36Z | Diagnosis captured `docker stats`, `top`, `vmstat`, `ps`, `docker inspect`, `dmesg` OOM record, and Prometheus cgroup ratio (`0.829`). |
-| 13:34:36Z–13:34:41Z | Sent `SIGTERM` to `stress-ng` on `api1` (parent reaped workers cleanly) and recreated `api2`. |
-| 13:34:41Z–13:34:43Z | Service verified healthy (`RestartCount=0`, mem ratio `0.16`, `/health -> 200`). |
+| 15:24:45Z–15:24:46Z | Baseline verification passed (`no stress-ng`, `RestartCount=0`, `api2` mem ratio `0.16`). |
+| 15:24:46Z–15:24:55Z | `stress-ng --cpu 2` started on `api1`; `/debug/leak` triggered cgroup OOM kill on `api2` (`call #4`), followed by `170 MiB` leak after restart. |
+| 15:24:55Z–15:24:56Z | `verify.sh` detected `stress-ng` on `api1`, `RestartCount=1`, and `api2` memory ratio `0.83`. |
+| 15:24:57Z–15:25:15Z | Diagnosis captured `docker stats`, `top`, `vmstat`, `ps`, `docker inspect`, `dmesg` OOM record, and Prometheus cgroup ratio (`0.827`). |
+| 15:25:15Z–15:25:20Z | Sent `SIGTERM` to `stress-ng` on `api1` (parent reaped workers cleanly) and recreated `api2`. |
+| 15:25:20Z–15:25:21Z | Service verified healthy (`RestartCount=0`, mem ratio `0.16`, `/health -> 200`). |
 
 ## Root cause
 

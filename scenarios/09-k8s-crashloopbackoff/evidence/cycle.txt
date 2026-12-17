@@ -1,33 +1,33 @@
-# Acceptance cycle for scenario 09, started 2026-12-17T13:39:44Z
+# Acceptance cycle for scenario 09, started 2026-12-17T15:33:07Z
 # Host: MINGW64_NT-10.0-26300 | docker 29.7.2 on linux/amd64
 
-[13:39:45Z] STEP 1/6 verify (baseline, expect PASS)
-  [PASS] no pods in CrashLoopBackOff or Error
+[15:33:07Z] STEP 1/6 verify (baseline, expect PASS)
+  [PASS] all pods ready (1/1) and none in CrashLoopBackOff or Error
   [PASS] deployment/api readyReplicas=2
   [PASS] Ingress http://127.0.0.1:18080/health (Host: app.k8s.local) -> 200
-[13:39:46Z] baseline verify: PASS
+[15:33:08Z] baseline verify: PASS
 
-[13:39:46Z] STEP 2/6 inject
-[13:39:46Z] Patching configmap/api-config with invalid DB_PORT='five432'
+[15:33:08Z] STEP 2/6 inject
+[15:33:08Z] Patching configmap/api-config with invalid DB_PORT='five432'
 configmap/api-config patched
 deployment.apps/api restarted
-[13:39:47Z] Waiting up to 60s for a pod to enter CrashLoopBackOff...
+[15:33:08Z] Waiting up to 60s for a pod to enter CrashLoopBackOff...
 NAME                   READY   STATUS             RESTARTS     AGE
-api-78b6f4b59f-jlvfb   1/1     Running            0            19s
-api-78b6f4b59f-vsplh   1/1     Running            0            19s
-api-7c8696577d-bhg2p   0/1     CrashLoopBackOff   1 (3s ago)   8s
+api-6cffd59f74-wdhm2   0/1     CrashLoopBackOff   1 (2s ago)   5s
+api-75647d978-5cg5p    1/1     Running            0            56s
+api-75647d978-c8whw    1/1     Running            0            48s
 
-[13:39:55Z] STEP 3/6 verify (fault active, expect FAIL)
-  [FAIL] crashing pods found: api-7c8696577d-bhg2p   0/1   CrashLoopBackOff   1 (4s ago)   9s
+[15:33:14Z] STEP 3/6 verify (fault active, expect FAIL)
+  [FAIL] unhealthy/crashing pods found: api-6cffd59f74-wdhm2   0/1   CrashLoopBackOff   1 (3s ago)   6s
   [PASS] deployment/api readyReplicas=2
   [PASS] Ingress http://127.0.0.1:18080/health (Host: app.k8s.local) -> 200
-[13:39:56Z] verify with fault: FAIL
+[15:33:15Z] verify with fault: FAIL
 
-[13:39:56Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
-[13:39:58Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/09-k8s-crashloopbackoff/evidence/diagnosis.txt
+[15:33:15Z] STEP 4/6 evidence (diagnosis commands -> evidence/)
+[15:33:16Z] Evidence written to /c/Users/HP/Desktop/ibm_/supportops-lab/scenarios/09-k8s-crashloopbackoff/evidence/diagnosis.txt
 
-[13:39:58Z] STEP 5/6 fix
-[13:39:58Z] Restoring k8s/configmap.yaml and restarting deployment/api
+[15:33:16Z] STEP 5/6 fix
+[15:33:17Z] Restoring k8s/configmap.yaml and restarting deployment/api
 configmap/api-config configured
 deployment.apps/api restarted
 Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
@@ -39,10 +39,10 @@ Waiting for deployment "api" rollout to finish: 1 old replicas are pending termi
 Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
 deployment "api" successfully rolled out
 
-[13:40:14Z] STEP 6/6 verify (after fix, expect PASS)
-  [PASS] no pods in CrashLoopBackOff or Error
+[15:33:32Z] STEP 6/6 verify (after fix, expect PASS)
+  [PASS] all pods ready (1/1) and none in CrashLoopBackOff or Error
   [PASS] deployment/api readyReplicas=2
   [PASS] Ingress http://127.0.0.1:18080/health (Host: app.k8s.local) -> 200
-[13:40:15Z] verify after fix: PASS
+[15:33:33Z] verify after fix: PASS
 
-[13:40:15Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)
+[15:33:33Z] RESULT: CYCLE OK (baseline PASS, fault FAIL, fixed PASS)

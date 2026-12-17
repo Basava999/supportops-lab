@@ -58,7 +58,7 @@ flowchart TB
 | 05 | [Packet loss / high latency](scenarios/05-packet-loss-high-latency/ticket.md) | Requests take 200ms–5s while app logs show ~1ms | `ping`, `mtr`, `iperf3`, `tc qdisc show`, nginx logs | Network | A | **VERIFIED** |
 | 06 | [LB with failing backend](scenarios/06-lb-failing-backend/ticket.md) | ~50% of `/items` calls return `500`, `/whoami` works | `curl` + `X-Upstream`, nginx JSON logs, direct `/health` | Network / PaaS | A | **VERIFIED** |
 | 07 | [Disk full / inode exhaustion](scenarios/07-disk-full-inode-exhaustion/ticket.md) | `POST /items` fails with `507` while `du -sh` looks empty | `df -h`, `df -i`, `du -sh`, `lsof +L1` | Compute | A | **VERIFIED** |
-| 08 | [High CPU / memory leak / OOM](scenarios/08-high-cpu-memory-oom/ticket.md) | 98% CPU on `api1`, OOM restart (`Exit 137`) on `api2` | `docker stats`, `top`, `vmstat`, `ps`, `dmesg`, Prometheus | Compute | A | **VERIFIED** |
+| 08 | [High CPU / memory leak / OOM](scenarios/08-high-cpu-memory-oom/ticket.md) | 99% CPU on `api1`, OOM restart (`Exit 137`) on `api2` | `docker stats`, `top`, `vmstat`, `ps`, `dmesg`, Prometheus | Compute | A | **VERIFIED** |
 | 09 | [Pod CrashLoopBackOff](scenarios/09-k8s-crashloopbackoff/ticket.md) | New rollout pods fail in `CrashLoopBackOff` | `kubectl get/describe pod`, `kubectl logs --previous`, events | PaaS | A (`k3d`) | **VERIFIED** |
 | 10 | [Service / Ingress misrouting](scenarios/10-k8s-service-ingress-misrouting/ticket.md) | Ingress returns `503` while all pods are `1/1 Running` | `kubectl get endpoints`, `describe svc/ingress`, `port-forward` | PaaS / Network | A (`k3d`) | **VERIFIED** |
 | 11 | [IAM access denied to S3](scenarios/11-iam-s3-access-denied/ticket.md) | EC2 instance gets `AccessDenied` on `aws s3 ls` | `sts get-caller-identity`, `simulate-principal-policy`, CloudTrail | Security | B (`terraform`) | **UNVERIFIED** |
@@ -103,20 +103,20 @@ On Windows without `make`, invoke the scripts directly from Git Bash: `bash scri
 Excerpt from [`scenarios/01-firewall-blocked-port/evidence/cycle.txt`](scenarios/01-firewall-blocked-port/evidence/cycle.txt) and [`diagnosis.txt`](scenarios/01-firewall-blocked-port/evidence/diagnosis.txt):
 
 ```text
-[13:21:59Z] STEP 1/6 verify (baseline, expect PASS)
+[15:21:17Z] STEP 1/6 verify (baseline, expect PASS)
   [PASS] api1.lab.internal:8000 accepts TCP connections
   [PASS] api2.lab.internal:8000 accepts TCP connections
   [PASS] https://app.lab.internal/health -> 200
-[13:22:00Z] baseline verify: PASS
+[15:21:18Z] baseline verify: PASS
 
-[13:22:00Z] STEP 2/6 inject
-[13:22:00Z] Adding iptables DROP for tcp/8000 (non-loopback) inside supportops-api1's network namespace
+[15:21:18Z] STEP 2/6 inject
+[15:21:18Z] Adding iptables DROP for tcp/8000 (non-loopback) inside supportops-api1's network namespace
 ...
-[13:22:01Z] STEP 3/6 verify (fault active, expect FAIL)
+[15:21:19Z] STEP 3/6 verify (fault active, expect FAIL)
   [FAIL] api1.lab.internal:8000 does not accept TCP connections
   [FAIL] api2.lab.internal:8000 does not accept TCP connections
   [FAIL] https://app.lab.internal/health -> 504
-[13:22:12Z] verify with fault: FAIL
+[15:21:30Z] verify with fault: FAIL
 ```
 
 Diagnosing from `toolbox` and `api1`'s network namespace:
@@ -127,7 +127,7 @@ nc: connect to api1.lab.internal (172.30.2.11) port 8000 (tcp) timed out: Operat
 Connection to db.lab.internal (172.30.2.20) 5432 port [tcp/postgresql] succeeded!
 
 netns(supportops-api1)$ iptables -L INPUT -n -v --line-numbers
-Chain INPUT (policy ACCEPT 127 packets, 12016 bytes)
+Chain INPUT (policy ACCEPT 99 packets, 9306 bytes)
 num   pkts bytes target     prot opt in     out     source               destination
 1       85  5020 DROP       6    --  !lo    *       0.0.0.0/0            0.0.0.0/0            tcp dpt:8000 /* SUP-1001 hardening */
 ```

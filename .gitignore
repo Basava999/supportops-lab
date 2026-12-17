@@ -1,0 +1,55 @@
+# --- Secrets and local config (never commit) ---
+.env
+*.env
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+*.ppk
+credentials
+.aws/
+
+# --- Terraform state and caches ---
+terraform/.terraform/
+terraform/**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+.terraform.lock.hcl.bak
+terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+*_override.tf
+
+# --- Kubernetes local config ---
+kubeconfig*
+*.kubeconfig
+
+# --- Local tool downloads (k3d, terraform, etc.) ---
+.tools/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Scratch ---
+tmp/
+*.log
+!scenarios/**/evidence/*.log

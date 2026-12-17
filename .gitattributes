@@ -1,0 +1,7 @@
+# Force LF everywhere. Shell scripts and configs are copied into Linux
+# containers; CRLF line endings break them ("bad interpreter" errors).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.cast text eol=lf

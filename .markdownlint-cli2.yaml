@@ -1,0 +1,12 @@
+# markdownlint-cli2 configuration (used by CI and scripts/lint.sh)
+config:
+  default: true
+  MD013: false        # line length: tables and commands are long by nature
+  MD033: false        # inline HTML (used sparingly, e.g. <details>)
+  MD024:
+    siblings_only: true  # repeated headings like "Step 1" under different parents are fine
+  MD041: false        # first line need not be a top-level heading (templates)
+ignores:
+  - "**/node_modules/**"
+  - ".tools/**"
+  - "terraform/.terraform/**"
